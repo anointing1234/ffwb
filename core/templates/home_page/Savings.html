@@ -1,0 +1,627 @@
+﻿{% load static %}
+<!doctype html>
+<html lang="en">
+<meta http-equiv="content-type" content="text/html;charset=utf-8">
+<head>
+
+<meta name="ROBOTS" content="NOINDEX, NOFOLLOW">
+<meta charset="utf-8">
+<meta http-equiv="x-ua-compatible" content="ie=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="apple-touch-icon" sizes="180x180" href="{% static 'images/apple-touch-icon.png' %}">
+<link rel="icon" type="image/png" sizes="32x32" href="{% static 'images/favicon.png' %}">
+<link rel="icon" type="image/png" sizes="16x16" href="{% static 'images/favicon.png' %}">
+<link rel="manifest" href="{% static 'manifest.js' %}on">
+<link rel="mask-icon" href="safari-pinned-tab.svg" color="#1a1714">
+<link rel="shortcut icon" href="faviconbcfe.ico?v=22">
+<meta name="msapplication-TileColor" content="#1a1714">
+<meta name="theme-color" content="#1a1714">
+
+<link href="{% static 'css.css' %}?family=Didact+Gothic|Open+Sans:400,700" rel="stylesheet">
+<link type="text/css" rel="stylesheet" href="{% static 'css/font-awesome-4.7.0-min.css' %}">
+<link type="text/css" rel="stylesheet" href="{% static 'css/animate.css' %}">
+<link type="text/css" rel="stylesheet" href="{% static 'css/fiserv.css' %}">
+<link href="{% static 'css/slideshow6654.css' %}?v1" rel="stylesheet">
+<link href="{% static 'css/nav.css' %}" rel="stylesheet">
+<link href="{% static 'css/nav-home.css' %}" rel="stylesheet">
+<link href="{% static 'weather/weather.css' %}" rel="stylesheet">
+<link type="text/css" rel="stylesheet" href="{% static 'css/style6654.css' %}?v1">
+<link type="text/plain" rel="author" href="humans.txt">
+<script src="{% static 'js/vendor/modernizr-2.8.3.min.js' %}"></script>
+<title>First Federal Westminster Bank</title>
+<meta name="description" content="First Federal Westminster Bank">
+<meta name="keywords" content="First Federal Westminster Bank, savings accounts">
+
+<!-- ===== BLACK / BROWN / WHITE THEME OVERRIDES ===== -->
+<style>
+    :root {
+        --ffwb-black:        #0f0e0d;
+        --ffwb-dark:         #1a1714;
+        --ffwb-brown-dark:   #4a2e1a;
+        --ffwb-brown-mid:    #7a4a28;
+        --ffwb-brown-light:  #b07040;
+        --ffwb-brown-accent: #c8894e;
+        --ffwb-cream:        #f5f0e8;
+        --ffwb-warm-white:   #fdfaf5;
+        --ffwb-gray-light:   #e8e2d8;
+        --ffwb-text-muted:   #8a7060;
+    }
+
+    /* ----- STICKY FOOTER FIX (matches home page) ----- */
+    html, body {
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        overflow-x: hidden; /* FIX: prevents white space on the right */
+    }
+    .page {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        background-color: var(--ffwb-warm-white) !important;
+        overflow-x: hidden; /* FIX: clips any overflowing child elements */
+    }
+    .page main {
+        flex: 1 0 auto;
+    }
+    footer {
+        flex-shrink: 0;
+    }
+
+    /* FIX: Kill the bounceInRight animation on #login — it shoots the element
+       off-screen to the right, causing both the page shake and horizontal scroll */
+    #login {
+        animation: fadeIn 0.5s ease-in-out !important;
+    }
+
+    /* FIX: Constrain inner-content and tables so nothing bleeds past viewport */
+    .inner-content {
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+    table {
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    .caption-container div.caption h2 {
+        color: #ffffff !important;
+    }
+    @media (min-width: 992px) {
+        .caption-container div.caption h2 {
+            color: #000000 !important;
+        }
+    }
+
+    /* ----- NOTICE BAR ----- */
+    #notice {
+        background-color: var(--ffwb-brown-dark) !important;
+        color: var(--ffwb-cream) !important;
+        border-bottom: 1px solid var(--ffwb-brown-mid);
+    }
+    #notice p { color: var(--ffwb-cream) !important; }
+
+    /* ----- APP BANNERS ----- */
+    .notice.appbanner {
+        border-bottom: 1px solid var(--ffwb-brown-dark);
+    }
+    .sb-app-name, .sb-app-company, .sb-app-store { color: #fff !important; }
+    .sb-price { color: var(--ffwb-brown-accent) !important; }
+    .sb-button {
+        background-color: var(--ffwb-brown-mid) !important;
+        color: #fff !important;
+        border-color: var(--ffwb-brown-mid) !important;
+    }
+    .sb-button:hover { background-color: var(--ffwb-brown-light) !important; }
+
+    /* ----- PRIMARY NAV ----- */
+    nav#primary ul li a,
+    nav#primary ul li > a { color: rgb(0, 0, 0) !important; }
+    nav#primary ul li a:hover,
+    nav#primary ul li a:focus { color: var(--ffwb-brown-accent) !important; }
+
+    nav#primary ul li > div a { color: rgba(0, 0, 0, 0.75) !important; }
+    nav#primary ul li > div a:hover { color: var(--ffwb-brown-accent) !important; }
+    nav#primary ul li > div h3 { color: var(--ffwb-brown-accent) !important; border-bottom-color: var(--ffwb-brown-dark) !important; }
+
+    #toolbar li a { color: #fff !important; }
+    #toolbar li a:hover { color: var(--ffwb-brown-accent) !important; }
+    .toolbar-section { color: white !important; }
+
+    a.login-button,
+    a.Button1.login-button {
+        background-color: var(--ffwb-brown-mid) !important;
+        border-color: var(--ffwb-brown-mid) !important;
+        color: #fff !important;
+    }
+    a.login-button:hover { background-color: var(--ffwb-brown-light) !important; }
+
+    /* ----- HERO SECTION ----- */
+    #hero-main { background-color: var(--ffwb-black) !important; }
+
+    #login, #login-inner {
+        background-color: var(--ffwb-dark) !important;
+        border: 1px solid var(--ffwb-brown-dark) !important;
+    }
+    #login h2 { color: #fff !important; }
+    #oblinks ul li a {
+        border-color: var(--ffwb-brown-mid) !important;
+        color: #fff !important;
+    }
+    #oblinks ul li a:hover { background-color: var(--ffwb-brown-light) !important; }
+
+    .slideshow-control-bar button {
+        background-color: var(--ffwb-brown-dark) !important;
+        color: #fff !important;
+        border-color: var(--ffwb-brown-dark) !important;
+    }
+    .slideshow-control-bar button:hover { background-color: var(--ffwb-brown-mid) !important; }
+
+    .Table-Slide h2 { color: #000000 !important; }
+
+    /* ----- GENERAL BUTTON ----- */
+    a.Button1, .Button1 {
+        background-color: var(--ffwb-brown-mid) !important;
+        border-color: var(--ffwb-brown-mid) !important;
+        color: #fff !important;
+    }
+    a.Button1:hover, .Button1:hover {
+        background-color: var(--ffwb-brown-light) !important;
+        border-color: var(--ffwb-brown-light) !important;
+    }
+
+    /* ----- HOME NAV TILES (#homenav) ----- */
+    #homenav { background-color: var(--ffwb-cream) !important; }
+    .homenavitem .homenavdoor { color: var(--ffwb-black) !important; }
+    .homenavitem .homenavdoor:hover { color: var(--ffwb-brown-mid) !important; }
+    .homenavitem .homenavdoor h2 { color: var(--ffwb-black) !important; }
+    .homenavitem .homenavdoor h2 span { color: var(--ffwb-brown-mid) !important; }
+    .homeicon { color: var(--ffwb-brown-accent) !important; }
+
+    .homenavContent {
+        background-color: var(--ffwb-dark) !important;
+        border-top: 3px solid var(--ffwb-brown-accent) !important;
+    }
+    .homenavContent h2 { color: var(--ffwb-brown-accent) !important; }
+    .homenavContent ul li a { color: rgba(255,255,255,0.75) !important; }
+    .homenavContent ul li a:hover { color: var(--ffwb-brown-accent) !important; }
+
+    /* ----- STATS / COUNT SECTION ----- */
+    .Subsection-Table-Promo-White {
+        background-color: var(--ffwb-warm-white) !important;
+        border-top: 4px solid var(--ffwb-brown-accent) !important;
+    }
+    .Subsection-Table-Promo-White h3 { color: var(--ffwb-brown-dark) !important; }
+    .Table-Count-Numbers .Number,
+    .Table-Count-Numbers span.count { color: var(--ffwb-brown-mid) !important; }
+    .Table-Count-Numbers h3 { color: var(--ffwb-black) !important; }
+    .Table-Count-Numbers p { color: var(--ffwb-text-muted) !important; }
+
+    /* ----- PROMO BLUE becomes PROMO BROWN ----- */
+    .Subsection-Table-Promo-Blue {
+        background-color: var(--ffwb-brown-dark) !important;
+    }
+    .Subsection-Table-Promo-Blue h3,
+    .Subsection-Table-Promo-Blue p { color: #fff !important; }
+    .Subsection-Table-Promo-Blue .Circle-Icon-Home {
+        border-color: var(--ffwb-brown-accent) !important;
+        color: var(--ffwb-brown-accent) !important;
+    }
+
+    /* ----- IMAGE SUBSECTION OVERLAYS ----- */
+    .Subsection-Table h2 { color: #fff !important; }
+    .Subsection-Table h3 { color: rgba(255,255,255,0.85) !important; }
+    .Subsection-Table p   { color: rgba(255,255,255,0.75) !important; }
+
+    /* ----- PAGE BACKGROUND ----- */
+    body { background-color: var(--ffwb-warm-white) !important; }
+
+    /* ----- FOOTER ----- */
+    footer {
+        background-color: var(--ffwb-dark) !important;
+        border-top: 4px solid var(--ffwb-brown-accent) !important;
+    }
+    footer h3 {
+        color: var(--ffwb-brown-accent) !important;
+        border-bottom: 1px solid var(--ffwb-brown-dark) !important;
+    }
+    footer ul li a { color: rgba(255,255,255,0.6) !important; }
+    footer ul li a:hover { color: var(--ffwb-brown-accent) !important; }
+    footer .copyright p,
+    footer .copyright { color: rgba(255,255,255,0.4) !important; }
+    footer .icon-fdic,
+    footer .icon-ehl { color: var(--ffwb-brown-accent) !important; }
+
+    /* ----- BACK TO TOP ----- */
+    #gototop {
+        background-color: var(--ffwb-brown-mid) !important;
+        color: #fff !important;
+        border-color: var(--ffwb-brown-mid) !important;
+    }
+    #gototop:hover { background-color: var(--ffwb-brown-dark) !important; }
+
+    /* ----- LANGUAGE CONTAINER (matches home page dark style) ----- */
+    #language-container {
+        background-color: #222;
+        padding: 10px 15px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: fit-content;
+        margin: 0 auto;
+    }
+    #language-container strong {
+        color: #fff;
+        font-family: Georgia, serif;
+        font-size: 12px;
+    }
+    #google_translate_element select {
+        background-color: #fff;
+        border: none;
+        padding: 5px;
+        border-radius: 5px;
+        font-size: 12px;
+        cursor: pointer;
+    }
+    .goog-te-combo {
+        background-color: #fff !important;
+        color: #000 !important;
+        border-radius: 5px !important;
+        padding: 5px !important;
+        font-size: 12px !important;
+    }
+</style>
+
+</head>
+<body class="home" id="top">
+    <h1 class="visuallyhidden">First Federal Westminster Bank</h1>
+    <!-- Segment Pixel - AL - DO NOT MODIFY -->
+    <img src="{% static 'seg.gif' %}?add=4701443&amp;t=2" width="1" height="1" class="visuallyhidden" alt="">
+    <!-- End of Segment Pixel -->
+
+    <div id="notice" class="notice">
+        <div style="position: relative">
+            <div class="noticeHtml">
+                <table style="width: 100%;">
+                    <tbody>
+                        <tr>
+                            <td>
+                                <p>For the health and safety of our customers and employees, please continue to use our Drive-Up Window service at all branches.&nbsp; Lobby visits by appointment only.&nbsp; Thank you.</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="page">
+        <header>
+            <nav id="primary">
+                <div class="inner-content">
+                    <div>
+                        <a href="{% url 'home' %}" class="mobile-logo">
+                            <img src="{% static 'images/FFWB_WHITE.png' %}" alt="FFWB Logo"><span class="visuallyhidden">First Federal Westminster Bank Logo</span>
+                        </a>
+                        <div>
+                            <a href="javascript:void(0)" id="loginopen" class="Button1 fa-lock login-button"><span>Login</span></a>
+                            <a href="javascript:void(0)" id="menuopen" class="fa-bars"><span class="visuallyhidden">Menu</span></a>
+                        </div>
+                    </div>
+
+                  
+                    <ul>
+                        <li id="logo"><a href="{% url 'home' %}"><img src="{% static 'images/FFWB_WHITE.png' %}" alt="FFWB Logo"></a></li>
+                        <li>
+                            <a href="javascript:void(0)"><span>Deposit</span> Accounts</a>
+                            <div>
+                                <div>
+                                    <ul>
+                                        <li><a href="{% url 'Checking' %}">Checking</a></li>
+                                        <li><a href="{% url 'Savings' %}">Savings</a></li>
+                                        <li><a href="{% url 'Catastrophe_Savings' %}">Catastrophe Savings</a></li>
+                                        <li><a href="{% url 'cd_ira' %}">Certificate of Deposit</a></li>
+                                        <li><a href="{% url 'cd_ira' %}#IRA">Individual Retirement Account</a></li>
+                                        <li><a href="{% url 'Business_Checking' %}">Business Checking</a></li>
+                                        <li><a href="{% url 'Rates' %}">Interest Rates</a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <a href="javascript:void(0)"><span>Mortgage</span> Lending</a>
+                            <div>
+                                <div>
+                                    <ul>
+                                        <li><a href="{% url 'Construction' %}">Construction Loan</a></li>
+                                        <li><a href="{% url 'Mortgage_Loans' %}">Mortgage Loans</a></li>
+                                        <li><a href="{% url 'Mortgage_Team' %}">Meet The Team</a></li>
+                                        <li><a href="{% url 'Mortgage_Team' %}#Apply-Now">Apply Now</a></li>
+                                        <li><a href="{% url 'Calculators' %}">Calculators</a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <a href="javascript:void(0)"><span>Account</span> Services</a>
+                            <div>
+                                <div>
+                                    <h3>Online Services</h3>
+                                    <ul>
+                                        <li><a href="{% url 'Online_Services' %}">Online Banking</a></li>
+                                        <li><a href="{% url 'Online_Services' %}#AlliedAlerts">AlliedAlerts</a></li>
+                                        <li><a href="{% url 'Online_Services' %}#eStatements">Estatements</a></li>
+                                        <li><a href="{% url 'Online_Services' %}#Mobile-Banking">Mobile Banking</a></li>
+                                        <li><a href="{% url 'Online_Services' %}#Bill-Pay">Bill Pay</a></li>
+                                        <li><a href="{% url 'Online_Services' %}#TransferNow">TransferNow</a></li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <h3>Card Services</h3>
+                                    <ul>
+                                        <li><a href="{% url 'Card_Services' %}">CardValet</a></li>
+                                        <li><a href="{% url 'Card_Services' %}#ATM-Cash-Card">ATM Cash Card</a></li>
+                                        <li><a href="{% url 'Card_Services' %}#Debit-Card">Personalized Debit Card</a></li>
+                                        <li><a href="{% url 'Credit_Cards' %}">Credit Cards</a></li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <h3>Additional Services</h3>
+                                    <ul>
+                                        <li><a href="{% url 'Additional_Services' %}">Safe Deposit Box</a></li>
+                                        <li><a href="{% url 'Additional_Services' %}#Telephone-Banking">Telephone Banking</a></li>
+                                        <li><a href="{% url 'Additional_Services' %}#Lost-Card">Lost or Stolen Card</a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <a href="javascript:void(0)"><span>About</span> Us</a>
+                            <div>
+                                <div>
+                                    <ul>
+                                        <li><a href="{% url 'contact_us' %}">Contact Us</a></li>
+                                        <li><a href="{% url 'Branch_location' %}">Branch Locations</a></li>
+                                        <li><a href="{% url 'Our_Legacy' %}">Our Legacy</a></li>
+
+                                    </ul>
+                                </div>
+                            </div>
+                        </li>
+                        <li id="google_translate_element"></li>
+                    </ul>
+
+                </div>
+            </nav>
+        </header>
+
+          <div class="inner-content">
+                <div id="login" class="d10 animated bounceInRight">
+                    <div id="login-inner">
+                        <div id="login-content">
+                            <strong style="color:red;">&nbsp;</strong>
+                            <h2>Online Banking</h2>
+                            <div id="oblinks">
+                                <ul>
+                                    <li><i class="fa-door"></i><a href="{% url 'login' %}">LOGIN</a></li>
+                             </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="slideshow-control-bar">
+                <button id="previous" class="slideshow-previous"><i class="fa fa-backward"></i><span class="visuallyhidden">Previous Slide</span></button>
+                <button id="play" class="slideshow-play"><i class="fa fa-play"></i><span class="visuallyhidden">Play Slideshow</span></button>
+                <button id="pause" class="slideshow-pause"><i class="fa fa-pause"></i><span class="visuallyhidden">Pause Slideshow</span></button>
+                <button id="next" class="slideshow-next"><i class="fa fa-forward"></i><span class="visuallyhidden">Next Slide</span></button>
+            </div>
+        <!-- main is required to evaluate the article length. -->
+        <main>
+
+          
+
+            <table class="Subsection-Table" style="background-image: url('{% static 'images/ContentImageHandler69bc.jpg' %}');">
+                <tbody>
+                    <tr>
+                        <td>
+                            <table>
+                                <tbody>
+                                    <tr>
+                                        <td width="50%">
+                                            <h1>Savings&nbsp;Accounts</h1>
+                                            <h3>It&rsquo;s never too early to start saving.</h3>
+                                            <p><a class="Button1" href="{% url 'Rates' %}#Savings">See Rates</a></p>
+                                        </td>
+                                        <td>&nbsp;</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <table class="Subsection-Table">
+                <tbody>
+                    <tr>
+                        <td>
+                            <h2>All savings accounts include:</h2>
+                            <ul class="List-Checkmark">
+                                <li>Online Banking</li>
+                                <li>Mobile Banking</li>
+                                <li>24 Hour Bank by Phone</li>
+                            </ul>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <table class="Subsection-Table">
+                <tbody>
+                    <tr>
+                        <td>
+                            <table class="Table-Account" style="width: 100%;">
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            <h3>Regular Savings</h3>
+                                            <p>A great way to save and still have access to your cash.</p>
+                                        </td>
+                                        <td>
+                                            <ul>
+                                                <li>$25 minimum balance&nbsp;to open</li>
+                                                <li>First Cash ATM Card</li>
+                                                <li>$1 monthly fee if balance falls below $25</li>
+                                                <li><a href="{% url 'Rates' %}#Savings">Interest bearing</a></li>
+                                            </ul>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <table class="Subsection-Table">
+                <tbody>
+                    <tr>
+                        <td>
+                            <table class="Table-Account" style="width: 100%;">
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            <h3>Money Fund Savings</h3>
+                                            <p>A savings account that earns more interest.</p>
+                                        </td>
+                                        <td>
+                                            <ul>
+                                                <li>$1,000 minimum balance&nbsp;to open</li>
+                                                <li>$2 Monthly fee if balance falls below $1,000</li>
+                                                <li><a href="{% url 'Rates' %}#Savings">Interest bearing</a></li>
+                                            </ul>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <table class="Subsection-Table">
+                <tbody>
+                    <tr>
+                        <td>
+                            <table class="Table-Account" style="width: 100%;">
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            <h3>Christmas Club</h3>
+                                            <p>Start saving for Christmas today!</p>
+                                        </td>
+                                        <td>
+                                            <ul>
+                                                <li>$1 minimum balance&nbsp;to open</li>
+                                                <li>No withdrawals allowed</li>
+                                                <li><a href="{% url 'Rates' %}#Savings">Interest bearing</a></li>
+                                            </ul>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </main>
+
+        <script>
+            // 404 script if the article is blank
+            var main = document.getElementsByTagName('main')[0];
+            if (main.innerHTML.length < 5) {
+                window.location.href = 'Error-404.html';
+            }
+        </script>
+
+
+
+        <footer>
+            <div class="inner-content">
+                <div>
+                    <h3>About Us</h3>
+                    <ul>
+                        <li><a href="{% url 'contact_us' %}">Contact Us</a></li>
+                        <li><a href="{% url 'Our_Legacy' %}">Our Legacy</a></li>
+                        <li><a href="{% url 'contact_us' %}">Job Opportunities</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Tools &amp; Resources</h3>
+                    <ul>
+                        <li><a href="{% url 'Additional_Services' %}#Lost-Card">Report a Lost or Stolen Card</a></li>
+                        <li><a href="{% url 'Calculators' %}">Calculators</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Get Started</h3>
+                    <ul>
+                        <li><a href="{% url 'Mortgage_Team' %}#Apply-Now">Mortgage Application</a></li>
+              </ul>
+                </div>
+                <div class="awards">
+                    <img src="{% static 'images/logo-best-places-to-work-mississippi.png' %}" alt="Best Places to Work in Mississippi Award">
+                    <img src="{% static 'images/logo-american-banker-2018.png' %}" alt="American Banker Best Bank to Work For Award 2018">
+                </div>
+                <div class="copyright">
+                    <p>
+                        Copyright &copy;
+                        <script language="JavaScript" type="text/javascript">
+                            now = new Date;
+                            theYear = now.getFullYear();
+                            document.write(theYear);
+                        </script> First Federal Westminster Bank. All Rights Reserved. Member FDIC.
+                    </p>
+                    <div id="logos">
+                        <p><i class="icon-fdic"></i><i class="icon-ehl"></i></p>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div><!-- /.page -->
+
+    <a href="#top" id="gototop" class="fa fa-chevron-up downscale"><span class="visuallyhidden">Back to Top</span></a>
+
+    <script type="text/javascript" src="{% static 'js/vendor/jquery-1.11.3.min.js' %}"></script>
+    <script type="text/javascript" src="{% static 'js/fiserv-plugins.js' %}"></script>
+    <script src="{% static 'js/slideshow.js' %}"></script>
+    <script type="text/javascript" src="{% static 'js/scripts.js' %}"></script>
+
+    <script type="text/javascript">
+        var links = document.getElementsByTagName("a");
+        for (var i = 0; i < links.length; i++) {
+            if (links[i].href.match(/speedbump/i) && links[i].href.match(/\?link\=/i) && !links[i].target) {
+                links[i].target = '_blank';
+            }
+        }
+    </script>
+
+    <!-- Google Translate Script — single definition, at the bottom only -->
+    <script type="text/javascript">
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({
+                pageLanguage: 'en',
+                autoDisplay: false,
+                layout: google.translate.TranslateElement.InlineLayout.HORIZONTAL
+            }, 'google_translate_element');
+        }
+    </script>
+    <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+</body>
+</html>

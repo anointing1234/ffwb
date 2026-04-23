@@ -1,0 +1,262 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Edit User — FFWB Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Didact+Gothic&family=Open+Sans:wght@300;400;600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet"/>
+     <link rel="icon" type="image/png" sizes="32x32" href="{% static 'images/favicon.png' %}">
+  <link rel="icon" type="image/png" sizes="16x16" href="{% static 'images/favicon.png' %}">
+  
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --ffwb-dark:#1a1714; --ffwb-black:#0f0d0b; --ffwb-brown-dark:#2c1a0e; --ffwb-brown-mid:#7a4a28; --ffwb-brown-light:#b07040; --ffwb-brown-accent:#c8894e; --ffwb-cream:#fdfaf5; --ffwb-gray-light:#e8e2d8; --ffwb-text-muted:#8a7060; --danger:#c0392b; --success:#2e7d52; --sidebar-w:260px; }
+    html,body { height:100%; overflow-x:hidden; scrollbar-width:none; -ms-overflow-style:none; font-family:'Open Sans',sans-serif; background:#f5f1eb; color:var(--ffwb-black); }
+    html::-webkit-scrollbar,body::-webkit-scrollbar { width:0; background:transparent; }
+    .sidebar { position:fixed; top:0; left:0; bottom:0; width:var(--sidebar-w); background:var(--ffwb-dark); display:flex; flex-direction:column; z-index:300; border-right:1px solid rgba(200,137,78,0.1); transition:transform .25s ease; }
+    .sidebar-brand { padding:20px 20px 16px; border-bottom:1px solid rgba(200,137,78,0.08); }
+    .brand-badge { display:inline-block; background:rgba(200,137,78,0.15); border:1px solid rgba(200,137,78,0.25); color:var(--ffwb-brown-accent); font-size:.55rem; font-weight:700; letter-spacing:1px; text-transform:uppercase; padding:2px 8px; border-radius:20px; margin-top:6px; }
+    .sidebar-nav { flex:1; padding:12px 0; overflow-y:auto; scrollbar-width:none; -ms-overflow-style:none; }
+    .sidebar-nav::-webkit-scrollbar { width:0; }
+    .nav-section-label { font-size:.52rem; font-weight:700; text-transform:uppercase; letter-spacing:1.8px; color:rgba(255,255,255,0.18); padding:12px 20px 5px; }
+    .nav-item { display:flex; align-items:center; gap:10px; padding:9px 20px; font-size:.78rem; color:rgba(255,255,255,0.45); text-decoration:none; transition:all .18s; border-left:2px solid transparent; cursor:pointer; }
+    .nav-item:hover,.nav-item.active { color:#fff; background:rgba(200,137,78,0.07); border-left-color:var(--ffwb-brown-accent); }
+    .nav-item .nav-icon { width:26px; height:26px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:.78rem; background:rgba(255,255,255,0.04); flex-shrink:0; transition:background .18s; }
+    .nav-item:hover .nav-icon,.nav-item.active .nav-icon { background:rgba(200,137,78,0.15); color:var(--ffwb-brown-accent); }
+    .sidebar-footer { padding:14px 20px; border-top:1px solid rgba(200,137,78,0.08); }
+    .admin-user { display:flex; align-items:center; gap:10px; }
+    .admin-avatar { width:34px; height:34px; border-radius:50%; flex-shrink:0; background:linear-gradient(135deg,var(--ffwb-brown-dark),var(--ffwb-brown-mid)); display:flex; align-items:center; justify-content:center; font-size:.75rem; color:rgba(255,255,255,0.7); font-family:'Didact Gothic',sans-serif; border:1px solid rgba(200,137,78,0.2); }
+    .admin-info { flex:1; overflow:hidden; min-width:0; }
+    .admin-name { font-size:.75rem; font-weight:600; color:rgba(255,255,255,0.7); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .admin-role { font-size:.6rem; color:rgba(255,255,255,0.25); }
+    .logout-btn { background:none; border:none; cursor:pointer; color:rgba(255,255,255,0.3); padding:4px; transition:color .18s; flex-shrink:0; }
+    .logout-btn:hover { color:var(--danger); }
+    .main-wrap { margin-left:var(--sidebar-w); min-height:100vh; display:flex; flex-direction:column; }
+    .topbar { background:#fff; border-bottom:1px solid var(--ffwb-gray-light); padding:0 28px; height:62px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:49; gap:12px; }
+    .topbar-left { display:flex; align-items:center; gap:12px; flex:1; min-width:0; }
+    .topbar-right { display:flex; align-items:center; gap:10px; flex-shrink:0; }
+    .breadcrumb { font-size:.73rem; color:var(--ffwb-text-muted); display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
+    .breadcrumb a { color:var(--ffwb-brown-mid); text-decoration:none; }
+    .breadcrumb a:hover { text-decoration:underline; }
+    .menu-toggle { display:none; background:none; border:none; cursor:pointer; color:var(--ffwb-brown-mid); font-size:1.3rem; padding:4px; line-height:1; flex-shrink:0; }
+    .sidebar-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:200; }
+    .sidebar-overlay.open { display:block; }
+    .content { padding:28px 32px; flex:1; }
+    .btn { display:inline-flex; align-items:center; gap:7px; padding:10px 20px; border-radius:8px; font-family:'Open Sans',sans-serif; font-size:.8rem; font-weight:600; cursor:pointer; border:none; transition:all .18s; text-decoration:none; white-space:nowrap; }
+    .btn-primary { background:var(--ffwb-brown-mid); color:#fff; }
+    .btn-primary:hover { background:var(--ffwb-brown-light); box-shadow:0 4px 14px rgba(122,74,40,0.25); }
+    .btn-ghost { background:var(--ffwb-cream); border:1px solid var(--ffwb-gray-light); color:var(--ffwb-brown-mid); }
+    .btn-ghost:hover { border-color:var(--ffwb-brown-mid); }
+    .btn-sm { padding:7px 14px; font-size:.75rem; }
+    .panel { background:#fff; border:1px solid var(--ffwb-gray-light); border-radius:14px; overflow:hidden; margin-bottom:20px; }
+    .panel-head { padding:16px 22px; border-bottom:1px solid var(--ffwb-gray-light); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+    .panel-eyebrow { font-size:.58rem; font-weight:700; text-transform:uppercase; letter-spacing:1.8px; color:var(--ffwb-brown-mid); margin-bottom:2px; }
+    .panel-title { font-family:'Didact Gothic',sans-serif; font-size:.95rem; }
+    .panel-body { padding:24px; }
+    .form-grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+    .form-full { grid-column:1/-1; }
+    .f-group { display:flex; flex-direction:column; }
+    .f-label { font-size:.63rem; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:var(--ffwb-text-muted); margin-bottom:7px; display:block; }
+    .f-input,.f-select { width:100%; padding:11px 13px; border:1.5px solid var(--ffwb-gray-light); border-radius:8px; background:#fff; font-family:'Open Sans',sans-serif; font-size:.83rem; color:var(--ffwb-black); transition:border-color .2s,box-shadow .2s; outline:none; }
+    .f-input:focus,.f-select:focus { border-color:var(--ffwb-brown-accent); box-shadow:0 0 0 3px rgba(200,137,78,0.1); }
+    .f-input::placeholder { color:#c8bfb4; }
+    .form-section-title { font-size:.68rem; font-weight:700; text-transform:uppercase; letter-spacing:1.2px; color:var(--ffwb-brown-mid); margin:22px 0 16px; padding-bottom:8px; border-bottom:1px solid var(--ffwb-gray-light); display:flex; align-items:center; gap:8px; }
+    .form-section-title:first-child { margin-top:0; }
+    .form-section-title::before { content:''; width:3px; height:14px; background:var(--ffwb-brown-accent); border-radius:2px; }
+    .submit-row { display:flex; justify-content:flex-end; gap:10px; margin-top:28px; padding-top:20px; border-top:1px solid var(--ffwb-gray-light); flex-wrap:wrap; }
+    .alert { display:flex; align-items:flex-start; gap:10px; padding:12px 16px; border-radius:9px; font-size:.8rem; margin-bottom:20px; }
+    .alert-success { background:rgba(46,125,82,0.08); border:1px solid rgba(46,125,82,0.2); color:#1a4d32; }
+    .alert-error { background:rgba(192,57,43,0.07); border:1px solid rgba(192,57,43,0.2); color:var(--danger); }
+
+    /* USER IDENTITY BAR */
+    .user-identity { display:flex; align-items:center; gap:16px; background:var(--ffwb-dark); border-radius:10px; padding:16px 20px; margin-bottom:24px; flex-wrap:wrap; }
+    .identity-avatar { width:56px; height:56px; border-radius:50%; object-fit:cover; border:2px solid rgba(200,137,78,0.25); flex-shrink:0; }
+    .identity-avatar-placeholder { width:56px; height:56px; border-radius:50%; background:linear-gradient(135deg,var(--ffwb-brown-dark),var(--ffwb-brown-mid)); display:flex; align-items:center; justify-content:center; font-size:1.2rem; color:rgba(255,255,255,0.7); font-family:'Didact Gothic',sans-serif; border:2px solid rgba(200,137,78,0.2); flex-shrink:0; }
+    .identity-info { flex:1; min-width:0; }
+    .identity-name { font-size:.95rem; font-weight:600; color:#fff; }
+    .identity-meta { font-size:.72rem; color:rgba(255,255,255,0.35); margin-top:2px; }
+
+    /* IMAGE UPLOAD */
+    .img-upload-zone { border:2px dashed var(--ffwb-gray-light); border-radius:10px; padding:20px 16px; text-align:center; cursor:pointer; transition:border-color .2s,background .2s; background:var(--ffwb-cream); }
+    .img-upload-zone:hover { border-color:var(--ffwb-brown-accent); background:rgba(200,137,78,0.04); }
+    .img-upload-zone input[type="file"] { display:none; }
+    .img-preview { width:80px; height:80px; border-radius:50%; object-fit:cover; border:2px solid rgba(200,137,78,0.3); margin:0 auto 10px; display:none; }
+    .img-placeholder { width:80px; height:80px; border-radius:50%; background:linear-gradient(135deg,var(--ffwb-brown-dark),var(--ffwb-brown-mid)); display:flex; align-items:center; justify-content:center; font-size:1.8rem; color:rgba(255,255,255,0.4); border:2px solid rgba(200,137,78,0.2); margin:0 auto 10px; }
+    .img-upload-label { font-size:.75rem; color:var(--ffwb-brown-mid); font-weight:600; }
+    .img-upload-hint { font-size:.63rem; color:var(--ffwb-text-muted); margin-top:3px; }
+
+    /* RESPONSIVE */
+    @media (max-width:900px) { .sidebar { transform:translateX(-260px); } .sidebar.open { transform:translateX(0); } .main-wrap { margin-left:0; } .menu-toggle { display:block; } }
+    @media (max-width:768px) { .content { padding:16px; } .topbar { padding:0 16px; height:56px; } .form-grid-2 { grid-template-columns:1fr; } .panel { border-radius:10px; } .panel-body { padding:16px; } .submit-row { flex-direction:column; } .submit-row .btn { width:100%; justify-content:center; } }
+    @media (max-width:480px) { .breadcrumb { font-size:.65rem; } }
+  </style>
+</head>
+<body>
+
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <img src="{% static 'images/ffwb_dark.png' %}" alt="FFWB Logo" style="max-width:150px;width:100%;height:auto;display:block;"/>
+    <div class="brand-badge">Admin Panel</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Overview</div>
+    <a class="nav-item" href="{% url 'admin_dashboard' %}"><span class="nav-icon">📊</span> Dashboard</a>
+    <div class="nav-section-label">Accounts</div>
+    <a class="nav-item active" href="{% url 'admin_users' %}"><span class="nav-icon">👥</span> All Users</a>
+    <a class="nav-item" href="{% url 'admin_deposits' %}"><span class="nav-icon">💰</span> Deposits</a>
+    <a class="nav-item" href="{% url 'admin_transfers' %}"><span class="nav-icon">↔️</span> Transfers</a>
+    <a class="nav-item" href="{% url 'admin_transactions' %}"><span class="nav-icon">📋</span> Transactions</a>
+    <div class="nav-section-label">Management</div>
+    <a class="nav-item" href="{% url 'admin_cards' %}"><span class="nav-icon">💳</span> Cards</a>
+    <a class="nav-item" href="{% url 'admin_gateways' %}"><span class="nav-icon">🔌</span> Gateways</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="admin-user">
+      <div class="admin-avatar">{{ request.user.first_name|first|upper }}{{ request.user.last_name|first|upper }}</div>
+      <div class="admin-info"><div class="admin-name">{{ request.user.first_name }} {{ request.user.last_name }}</div><div class="admin-role">Super Administrator</div></div>
+      <a href="{% url 'admin_logout' %}" class="logout-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></a>
+    </div>
+  </div>
+</aside>
+
+<div class="main-wrap">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+      <div class="breadcrumb">
+        <a href="{% url 'admin_dashboard' %}">Dashboard</a> /
+        <a href="{% url 'admin_users' %}">Users</a> /
+        <a href="{% url 'admin_user_detail' viewed_user.pk %}">{{ viewed_user.first_name }} {{ viewed_user.last_name }}</a> /
+        <span>Edit</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <a href="{% url 'admin_user_detail' viewed_user.pk %}" class="btn btn-ghost btn-sm">← Back to Profile</a>
+    </div>
+  </header>
+
+  <div class="content">
+    {% if messages %}{% for message in messages %}<div class="alert alert-{{ message.tags }}">{{ message }}</div>{% endfor %}{% endif %}
+
+    <div class="panel">
+      <div class="panel-head">
+        <div><div class="panel-eyebrow">Edit Account</div><div class="panel-title">Update User Information</div></div>
+      </div>
+      <div class="panel-body">
+        <div class="user-identity">
+          {% if viewed_user.profile_pic %}
+            <img src="{{ viewed_user.profile_pic.url }}" class="identity-avatar" alt="{{ viewed_user.first_name }}" id="identityAvatarImg"/>
+          {% else %}
+            <div class="identity-avatar-placeholder" id="identityAvatarPlaceholder">{{ viewed_user.first_name|first|upper }}{{ viewed_user.last_name|first|upper }}</div>
+          {% endif %}
+          <div class="identity-info">
+            <div class="identity-name">{{ viewed_user.first_name }} {{ viewed_user.last_name }}</div>
+            <div class="identity-meta">{{ viewed_user.email }} &nbsp;·&nbsp; Account #{{ viewed_user.account_number }}</div>
+          </div>
+        </div>
+
+        <form method="post" action="{% url 'admin_edit_user' viewed_user.pk %}" enctype="multipart/form-data">
+          {% csrf_token %}
+
+          <!-- Profile Photo Upload -->
+          <div class="form-section-title">Profile Photo</div>
+          <div class="img-upload-zone" onclick="document.getElementById('editPhotoInput').click()">
+            {% if viewed_user.profile_pic %}
+              <img id="editPhotoPreview" class="img-preview" src="{{ viewed_user.profile_pic.url }}" alt="Current photo" style="display:block;"/>
+              <div class="img-placeholder" id="editPhotoPlaceholder" style="display:none;">📷</div>
+            {% else %}
+              <img id="editPhotoPreview" class="img-preview" alt="Preview"/>
+              <div class="img-placeholder" id="editPhotoPlaceholder">📷</div>
+            {% endif %}
+            <input type="file" id="editPhotoInput" name="profile_pic" accept="image/*"/>
+            <div class="img-upload-label">Click to change photo</div>
+            <div class="img-upload-hint">JPG, PNG or WEBP · Max 5MB</div>
+          </div>
+
+          <div class="form-section-title">Personal Information</div>
+          <div class="form-grid-2" style="margin-bottom:4px;">
+            <div class="f-group"><label class="f-label">First Name</label><input class="f-input" type="text" name="first_name" value="{{ viewed_user.first_name }}" required/></div>
+            <div class="f-group"><label class="f-label">Last Name</label><input class="f-input" type="text" name="last_name" value="{{ viewed_user.last_name }}" required/></div>
+            <div class="f-group"><label class="f-label">Phone Number</label><input class="f-input" type="tel" name="phone_number" value="{{ viewed_user.phone_number|default:'' }}"/></div>
+            <div class="f-group"><label class="f-label">Country</label><input class="f-input" type="text" name="country" value="{{ viewed_user.country|default:'' }}"/></div>
+            <div class="f-group"><label class="f-label">City</label><input class="f-input" type="text" name="city" value="{{ viewed_user.city|default:'' }}"/></div>
+          </div>
+
+          <div class="form-section-title">Account Settings</div>
+          <div class="form-grid-2" style="margin-bottom:4px;">
+            <div class="f-group">
+              <label class="f-label">Account Type</label>
+              <select class="f-select" name="account_type">
+                <option value="savings" {% if viewed_user.account_type == 'savings' %}selected{% endif %}>Savings</option>
+                <option value="current" {% if viewed_user.account_type == 'current' %}selected{% endif %}>Current</option>
+                <option value="fixed" {% if viewed_user.account_type == 'fixed' %}selected{% endif %}>Fixed Deposit</option>
+                <option value="offshore" {% if viewed_user.account_type == 'offshore' %}selected{% endif %}>Off Shore</option>
+              </select>
+            </div>
+            <div class="f-group">
+              <label class="f-label">Account Status</label>
+              <select class="f-select" name="status">
+                <option value="active" {% if viewed_user.status == 'active' %}selected{% endif %}>Active</option>
+                <option value="inactive" {% if viewed_user.status == 'inactive' %}selected{% endif %}>Inactive</option>
+                <option value="blocked" {% if viewed_user.status == 'blocked' %}selected{% endif %}>Blocked</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="submit-row">
+            <a href="{% url 'admin_user_detail' viewed_user.pk %}" class="btn btn-ghost">Cancel</a>
+            <button type="submit" class="btn btn-primary">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              Save Changes
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function toggleSidebar() {
+  var s=document.getElementById('sidebar'), o=document.getElementById('sidebarOverlay');
+  var open=s.classList.toggle('open');
+  o.classList.toggle('open',open);
+  document.body.style.overflow=open?'hidden':'';
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+document.getElementById('editPhotoInput').addEventListener('change', function() {
+  if (this.files && this.files[0]) {
+    var r = new FileReader();
+    r.onload = function(e) {
+      var preview = document.getElementById('editPhotoPreview');
+      preview.src = e.target.result;
+      preview.style.display = 'block';
+      document.getElementById('editPhotoPlaceholder').style.display = 'none';
+      // Also update the identity bar avatar if it exists
+      var idImg = document.getElementById('identityAvatarImg');
+      var idPlaceholder = document.getElementById('identityAvatarPlaceholder');
+      if (idImg) idImg.src = e.target.result;
+      if (idPlaceholder) { idPlaceholder.style.display = 'none'; }
+      if (!idImg) {
+        // Create img if only placeholder existed
+        var newImg = document.createElement('img');
+        newImg.id = 'identityAvatarImg';
+        newImg.className = 'identity-avatar';
+        newImg.src = e.target.result;
+        if (idPlaceholder) idPlaceholder.parentNode.insertBefore(newImg, idPlaceholder);
+      }
+    };
+    r.readAsDataURL(this.files[0]);
+  }
+});
+</script>
+</body>
+</html>

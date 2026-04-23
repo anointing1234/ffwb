@@ -1,0 +1,218 @@
+{% load static %}
+{% load humanize %}
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <title>Transfer Receipt — First Federal Westminster Bank</title>
+  <!--[if mso]>
+  <noscript>
+    <xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml>
+  </noscript>
+  <![endif]-->
+  <style type="text/css">
+    @import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&display=swap');
+    body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+    table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
+    img { -ms-interpolation-mode: bicubic; border: 0; outline: none; text-decoration: none; }
+    body { margin: 0 !important; padding: 0 !important; background-color: #fdfaf5; }
+    @media only screen and (max-width: 520px) {
+      .email-wrapper { width: 100% !important; }
+      .email-body-pad { padding: 20px 16px !important; }
+      .header-pad { padding: 24px 16px 20px !important; }
+      .amount-text { font-size: 28px !important; }
+      .footer-pad { padding: 14px 16px !important; }
+    }
+  </style>
+</head>
+<body style="margin:0;padding:0;background-color:#fdfaf5;font-family:'Open Sans',Helvetica,Arial,sans-serif;">
+
+<!-- Outer wrapper -->
+<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background-color:#fdfaf5;background-image:linear-gradient(rgba(122,74,40,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(122,74,40,.03) 1px,transparent 1px);background-size:36px 36px;">
+  <tr>
+    <td align="center" style="padding:32px 16px;">
+
+      <!-- Email Card -->
+      <table role="presentation" class="email-wrapper" cellpadding="0" cellspacing="0" width="480" style="max-width:480px;width:100%;background:#ffffff;border:1px solid #e8e2d8;border-radius:18px;overflow:hidden;box-shadow:0 8px 32px rgba(26,23,20,0.10);">
+
+        <!-- ===== HEADER ===== -->
+        <tr>
+          <td class="header-pad" align="center" style="background:linear-gradient(135deg,#2c1a0e,#7a4a28);padding:30px 28px 26px;text-align:center;">
+
+            <!-- Logo -->
+            <img src="https://ffwestminsterb.com/static/images/ffwb_dark.png"
+                 alt="First Federal Westminster Bank"
+                 width="120" height="auto"
+                 style="display:block;margin:0 auto 16px;height:auto;max-width:120px;">
+
+            <!-- Status Badge -->
+            <table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:0 auto 12px;">
+              <tr>
+                <td style="background:rgba(46,125,82,0.18);border:1px solid rgba(46,125,82,0.35);border-radius:20px;padding:4px 16px;">
+                  <table role="presentation" cellpadding="0" cellspacing="0">
+                    <tr>
+                      <td style="width:7px;height:7px;background:#6fcf97;border-radius:50%;vertical-align:middle;"></td>
+                      <td style="padding-left:7px;font-size:11px;font-weight:700;color:#6fcf97;letter-spacing:1px;text-transform:uppercase;vertical-align:middle;font-family:'Open Sans',Helvetica,Arial,sans-serif;">Completed</td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+            </table>
+
+            <!-- Title -->
+            <p style="margin:0 0 6px;color:#ffffff;font-size:16px;font-weight:400;font-family:'Open Sans',Helvetica,Arial,sans-serif;">Transfer Receipt</p>
+
+            <!-- Transfer type note -->
+            <p style="margin:0 0 18px;font-size:12px;color:rgba(255,255,255,0.60);line-height:1.6;font-family:'Open Sans',Helvetica,Arial,sans-serif;">
+              {% if transfer.region == 'wire' %}
+                Wire Transfer &mdash; International transfers typically take 2&ndash;3 business days.
+              {% elif transfer.region == 'local' %}
+                Local Transfer &mdash; Processed within the same business day.
+              {% elif transfer.region == 'internal' %}
+                Internal Transfer &mdash; Processed instantly.
+              {% else %}
+                Your transfer has been processed successfully.
+              {% endif %}
+            </p>
+
+            <!-- Amount -->
+            <p class="amount-text" style="margin:0 0 4px;font-size:36px;font-weight:700;color:#ffffff;letter-spacing:1px;font-family:'Open Sans',Helvetica,Arial,sans-serif;">
+              <span style="font-size:18px;opacity:0.7;font-weight:400;">$</span>{{ transfer.amount|floatformat:2|intcomma }}
+            </p>
+
+            <!-- Reference -->
+            <p style="margin:0;font-size:11px;color:rgba(255,255,255,0.45);letter-spacing:1.5px;font-family:monospace,'Courier New',Courier;">Ref: {{ transfer.reference }}</p>
+
+          </td>
+        </tr>
+
+        <!-- ===== BODY ===== -->
+        <tr>
+          <td class="email-body-pad" style="padding:26px 28px;">
+
+            <!-- SENDER DETAILS -->
+            <p style="margin:0 0 10px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:#c8894e;padding-bottom:7px;border-bottom:1px solid #e8e2d8;font-family:'Open Sans',Helvetica,Arial,sans-serif;">Sender Details</p>
+
+            <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin-bottom:20px;">
+              <tr>
+                <td style="padding:5px 0;font-size:12px;color:#8a7060;font-family:'Open Sans',Helvetica,Arial,sans-serif;">Full Name</td>
+                <td align="right" style="padding:5px 0;font-size:13px;font-weight:600;color:#0f0e0d;font-family:'Open Sans',Helvetica,Arial,sans-serif;">{{ user.first_name }} {{ user.last_name }}</td>
+              </tr>
+              <tr>
+                <td style="padding:5px 0;font-size:12px;color:#8a7060;font-family:'Open Sans',Helvetica,Arial,sans-serif;">Account Number</td>
+                <td align="right" style="padding:5px 0;font-size:12px;font-weight:600;color:#0f0e0d;font-family:monospace,'Courier New',Courier;letter-spacing:0.5px;">{{ user.account_number }}</td>
+              </tr>
+              <tr>
+                <td style="padding:5px 0;font-size:12px;color:#8a7060;font-family:'Open Sans',Helvetica,Arial,sans-serif;">Account Type</td>
+                <td align="right" style="padding:5px 0;font-size:13px;font-weight:600;color:#0f0e0d;font-family:'Open Sans',Helvetica,Arial,sans-serif;">{{ transfer.balance|title }}</td>
+              </tr>
+            </table>
+
+            <!-- Dashed Divider -->
+            <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
+              <tr><td style="border-top:1px dashed #e8e2d8;padding-bottom:20px;font-size:0;">&nbsp;</td></tr>
+            </table>
+
+            <!-- BENEFICIARY DETAILS -->
+            <p style="margin:0 0 10px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:#c8894e;padding-bottom:7px;border-bottom:1px solid #e8e2d8;font-family:'Open Sans',Helvetica,Arial,sans-serif;">Beneficiary Details</p>
+
+            <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin-bottom:20px;">
+              <tr>
+                <td style="padding:5px 0;font-size:12px;color:#8a7060;font-family:'Open Sans',Helvetica,Arial,sans-serif;">Full Name</td>
+                <td align="right" style="padding:5px 0;font-size:13px;font-weight:600;color:#0f0e0d;font-family:'Open Sans',Helvetica,Arial,sans-serif;">{{ beneficiary.full_name }}</td>
+              </tr>
+              <tr>
+                <td style="padding:5px 0;font-size:12px;color:#8a7060;font-family:'Open Sans',Helvetica,Arial,sans-serif;">Account Number</td>
+                <td align="right" style="padding:5px 0;font-size:12px;font-weight:600;color:#0f0e0d;font-family:monospace,'Courier New',Courier;letter-spacing:0.5px;">{{ beneficiary.account_number }}</td>
+              </tr>
+              <tr>
+                <td style="padding:5px 0;font-size:12px;color:#8a7060;font-family:'Open Sans',Helvetica,Arial,sans-serif;">Bank</td>
+                <td align="right" style="padding:5px 0;font-size:13px;font-weight:600;color:#0f0e0d;font-family:'Open Sans',Helvetica,Arial,sans-serif;">{{ beneficiary.bank_name }}</td>
+              </tr>
+              {% if beneficiary.bank_address %}
+              <tr>
+                <td style="padding:5px 0;font-size:12px;color:#8a7060;font-family:'Open Sans',Helvetica,Arial,sans-serif;">Bank Address</td>
+                <td align="right" style="padding:5px 0;font-size:13px;font-weight:600;color:#0f0e0d;font-family:'Open Sans',Helvetica,Arial,sans-serif;">{{ beneficiary.bank_address }}</td>
+              </tr>
+              {% endif %}
+            </table>
+
+            <!-- Dashed Divider -->
+            <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
+              <tr><td style="border-top:1px dashed #e8e2d8;padding-bottom:20px;font-size:0;">&nbsp;</td></tr>
+            </table>
+
+            <!-- TRANSACTION SUMMARY -->
+            <p style="margin:0 0 10px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:#c8894e;padding-bottom:7px;border-bottom:1px solid #e8e2d8;font-family:'Open Sans',Helvetica,Arial,sans-serif;">Transaction Summary</p>
+
+            <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
+              <tr>
+                <td style="padding:5px 0;font-size:12px;color:#8a7060;font-family:'Open Sans',Helvetica,Arial,sans-serif;">Transfer Type</td>
+                <td align="right" style="padding:5px 0;font-size:13px;font-weight:600;color:#0f0e0d;font-family:'Open Sans',Helvetica,Arial,sans-serif;">
+                  {% if transfer.region == 'wire' %}Wire Transfer
+                  {% elif transfer.region == 'local' %}Local Transfer
+                  {% elif transfer.region == 'internal' %}Internal Transfer
+                  {% else %}{{ transfer.region|title }}{% endif %}
+                </td>
+              </tr>
+              <tr>
+                <td style="padding:5px 0;font-size:12px;color:#8a7060;font-family:'Open Sans',Helvetica,Arial,sans-serif;">Amount</td>
+                <td align="right" style="padding:5px 0;font-size:13px;font-weight:700;color:#0f0e0d;font-family:'Open Sans',Helvetica,Arial,sans-serif;">${{ transfer.amount|floatformat:2|intcomma }}</td>
+              </tr>
+              <tr>
+                <td style="padding:5px 0;font-size:12px;color:#8a7060;font-family:'Open Sans',Helvetica,Arial,sans-serif;">Reference</td>
+                <td align="right" style="padding:5px 0;font-size:12px;font-weight:600;color:#0f0e0d;font-family:monospace,'Courier New',Courier;letter-spacing:0.8px;">{{ transfer.reference }}</td>
+              </tr>
+              <tr>
+                <td style="padding:5px 0;font-size:12px;color:#8a7060;font-family:'Open Sans',Helvetica,Arial,sans-serif;">Date &amp; Time</td>
+                <td align="right" style="padding:5px 0;font-size:13px;font-weight:600;color:#0f0e0d;font-family:'Open Sans',Helvetica,Arial,sans-serif;">{{ transfer.date|date:"F j, Y · H:i" }}</td>
+              </tr>
+              <tr>
+                <td style="padding:5px 0;font-size:12px;color:#8a7060;font-family:'Open Sans',Helvetica,Arial,sans-serif;">Status</td>
+                <td align="right" style="padding:5px 0;font-size:13px;font-weight:700;color:#2e7d52;font-family:'Open Sans',Helvetica,Arial,sans-serif;">&#10003; Completed</td>
+              </tr>
+              {% if transfer.reason %}
+              <tr>
+                <td style="padding:5px 0;font-size:12px;color:#8a7060;font-family:'Open Sans',Helvetica,Arial,sans-serif;">Narration</td>
+                <td align="right" style="padding:5px 0;font-size:13px;font-weight:600;color:#0f0e0d;font-family:'Open Sans',Helvetica,Arial,sans-serif;">{{ transfer.reason }}</td>
+              </tr>
+              {% endif %}
+            </table>
+
+          </td>
+        </tr>
+
+        <!-- ===== FOOTER ===== -->
+        <tr>
+          <td class="footer-pad" style="background:#f5f0e8;border-top:1px solid #e8e2d8;padding:16px 28px;">
+            <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
+              <tr>
+                <td style="vertical-align:middle;">
+                  <p style="margin:0;font-size:10px;color:#8a7060;font-family:'Open Sans',Helvetica,Arial,sans-serif;">First Federal Westminster Bank</p>
+                  <p style="margin:3px 0 0;font-size:10px;color:#8a7060;font-family:'Open Sans',Helvetica,Arial,sans-serif;"><strong>FDIC</strong> Insured &middot; Deposits up to $250,000</p>
+                </td>
+                <td align="right" style="vertical-align:middle;">
+                  <p style="margin:0;font-size:10px;color:#8a7060;font-family:'Open Sans',Helvetica,Arial,sans-serif;">This is an automated email.</p>
+                  <p style="margin:3px 0 0;font-size:10px;color:#8a7060;font-family:'Open Sans',Helvetica,Arial,sans-serif;">Please do not reply to this message.</p>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+      </table>
+      <!-- /Email Card -->
+
+      <!-- Bottom note -->
+      <p style="margin:18px 0 0;font-size:11px;color:#8a7060;text-align:center;font-family:'Open Sans',Helvetica,Arial,sans-serif;">
+        &copy; {% now "Y" %} First Federal Westminster Bank. All rights reserved.
+      </p>
+
+    </td>
+  </tr>
+</table>
+
+</body>
+</html>

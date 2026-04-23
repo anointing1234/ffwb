@@ -1,0 +1,203 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — First Federal Westminster Bank</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Didact+Gothic&family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+  <link rel="icon" type="image/png" href="{% static 'images/favicon.png' %}">
+  <style>
+    :root{
+      --ffwb-black:#0f0e0d;--ffwb-dark:#1a1714;--ffwb-dark2:#221f1b;
+      --ffwb-brown-dark:#4a2e1a;--ffwb-brown-mid:#7a4a28;--ffwb-brown-light:#b07040;
+      --ffwb-brown-accent:#c8894e;--ffwb-cream:#f5f0e8;--ffwb-warm-white:#fdfaf5;
+      --ffwb-gray-light:#e8e2d8;--ffwb-text-muted:#8a7060;--ffwb-border:rgba(122,74,40,0.25);
+      --danger:#c0392b;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Open Sans',sans-serif;background:var(--ffwb-warm-white);color:var(--ffwb-black);min-height:100vh;display:flex;align-items:stretch}
+    h1,h2,h3,h4,h5,h6{font-family:'Didact Gothic',sans-serif}
+
+    /* LEFT PANEL */
+    .auth-left{flex:0 0 46%;background:var(--ffwb-dark);display:flex;flex-direction:column;justify-content:space-between;padding:48px 44px;position:relative;overflow:hidden}
+    .auth-left::before{content:'';position:absolute;top:-120px;left:-120px;width:480px;height:480px;background:radial-gradient(circle,rgba(200,137,78,.12) 0%,transparent 65%);border-radius:50%;pointer-events:none}
+    .auth-left::after{content:'';position:absolute;bottom:-80px;right:-60px;width:360px;height:360px;background:radial-gradient(circle,rgba(122,74,40,.15) 0%,transparent 65%);border-radius:50%;pointer-events:none}
+    .auth-left .texture{position:absolute;inset:0;background-image:repeating-linear-gradient(105deg,rgba(255,255,255,.013) 0px,rgba(255,255,255,.013) 1px,transparent 1px,transparent 18px);pointer-events:none}
+    .accent-bar{position:absolute;top:0;left:0;width:4px;height:100%;background:linear-gradient(180deg,var(--ffwb-brown-accent) 0%,var(--ffwb-brown-dark) 100%)}
+    .auth-brand{display:flex;align-items:center;gap:14px;position:relative;z-index:2}
+    .auth-hero{position:relative;z-index:2}
+    .deco-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(200,137,78,.12);border:1px solid rgba(200,137,78,.3);border-radius:30px;padding:6px 14px;margin-bottom:20px}
+    .deco-badge .fa{color:var(--ffwb-brown-accent);font-size:.75rem}
+    .deco-badge span{font-size:.72rem;color:var(--ffwb-brown-accent);font-weight:600;letter-spacing:.5px}
+    .auth-hero h1{font-size:clamp(1.6rem,2.8vw,2.5rem);font-weight:400;line-height:1.25;color:#fff;margin-bottom:16px}
+    .auth-hero h1 em{color:var(--ffwb-brown-accent);font-style:normal}
+    .auth-hero p{color:rgba(255,255,255,.5);font-size:.87rem;line-height:1.8;max-width:320px}
+    .auth-stats{display:flex;gap:0;position:relative;z-index:2;border:1px solid rgba(200,137,78,.2);border-radius:12px;overflow:hidden;background:rgba(255,255,255,.03)}
+    .stat-item{flex:1;padding:16px;text-align:center}
+    .stat-item+.stat-item{border-left:1px solid rgba(200,137,78,.15)}
+    .stat-item .val{font-family:'Didact Gothic',sans-serif;font-size:1.25rem;color:var(--ffwb-brown-accent);display:block}
+    .stat-item .lbl{font-size:.66rem;color:rgba(255,255,255,.4);display:block;margin-top:3px;letter-spacing:.3px}
+
+    /* RIGHT PANEL */
+    .auth-right{flex:1;display:flex;align-items:center;justify-content:center;padding:48px 40px;background:var(--ffwb-warm-white);overflow-y:auto;position:relative}
+    .auth-right::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(122,74,40,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(122,74,40,.04) 1px,transparent 1px);background-size:36px 36px;pointer-events:none}
+    .auth-form-wrap{width:100%;max-width:400px;position:relative;z-index:1;animation:fadeUp .45s ease}
+    .form-header{margin-bottom:30px}
+    .form-header .eyebrow{font-size:.7rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--ffwb-brown-mid);display:block;margin-bottom:8px}
+    .form-header h2{font-size:1.85rem;color:var(--ffwb-black);margin-bottom:5px}
+    .form-header .subtitle{color:var(--ffwb-text-muted);font-size:.84rem}
+    .form-card{background:#fff;border:1px solid var(--ffwb-gray-light);border-radius:14px;padding:28px 24px;box-shadow:0 4px 24px rgba(26,23,20,.07)}
+    .nx-label{font-size:.75rem;font-weight:700;color:var(--ffwb-black);letter-spacing:.4px;display:block;margin-bottom:6px;text-transform:uppercase}
+    .nx-input{background:var(--ffwb-warm-white)!important;border:1px solid var(--ffwb-gray-light)!important;border-radius:8px!important;color:var(--ffwb-black)!important;padding:11px 14px!important;font-size:.88rem!important;font-family:'Open Sans',sans-serif!important;transition:border-color .2s,box-shadow .2s;width:100%}
+    .nx-input:focus{outline:none!important;border-color:var(--ffwb-brown-mid)!important;box-shadow:0 0 0 3px rgba(122,74,40,.1)!important}
+    .nx-input::placeholder{color:#bbb!important}
+    .has-icon{padding-left:40px!important}
+    .input-wrap{position:relative}
+    .input-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--ffwb-text-muted);font-size:.9rem;pointer-events:none}
+    .toggle-pass{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--ffwb-text-muted);font-size:.95rem;padding:2px;line-height:1;transition:color .2s}
+    .toggle-pass:hover{color:var(--ffwb-brown-mid)}
+    .btn-primary-ffwb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:var(--ffwb-brown-mid);color:#fff;font-family:'Didact Gothic',sans-serif;font-size:.9rem;letter-spacing:.3px;border:none;border-radius:8px;padding:12px 20px;cursor:pointer;transition:all .2s}
+    .btn-primary-ffwb:hover{background:var(--ffwb-brown-light);box-shadow:0 5px 16px rgba(122,74,40,.22)}
+    .auth-link{color:var(--ffwb-brown-mid);text-decoration:none;font-weight:600}
+    .auth-link:hover{color:var(--ffwb-brown-light);text-decoration:underline}
+    .field-error{color:var(--danger);font-size:.75rem;margin-top:4px}
+    .alert-error{background:rgba(192,57,43,.07);border:1px solid rgba(192,57,43,.2);border-radius:8px;padding:11px 14px;font-size:.83rem;color:#a93226;margin-bottom:18px;display:flex;align-items:center;gap:8px}
+    .form-check-input:checked{background-color:var(--ffwb-brown-mid)!important;border-color:var(--ffwb-brown-mid)!important}
+    .enroll-banner{margin-top:18px;background:var(--ffwb-cream);border:1px solid var(--ffwb-gray-light);border-radius:10px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .enroll-banner p{font-size:.82rem;color:var(--ffwb-text-muted);margin:0}
+    .enroll-banner strong{color:var(--ffwb-black)}
+    .btn-enroll{background:none;border:1px solid var(--ffwb-brown-mid);border-radius:6px;color:var(--ffwb-brown-mid);font-family:'Didact Gothic',sans-serif;font-size:.78rem;padding:7px 14px;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s;text-decoration:none}
+    .btn-enroll:hover{background:var(--ffwb-brown-mid);color:#fff}
+    .auth-footnote{text-align:center;font-size:.72rem;color:var(--ffwb-text-muted);margin-top:18px}
+    .auth-footnote a{color:var(--ffwb-text-muted);text-decoration:underline}
+    .auth-footnote a:hover{color:var(--ffwb-brown-mid)}
+    .fdic-row{display:flex;align-items:center;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid var(--ffwb-gray-light);justify-content:center}
+    .fdic-pill{background:var(--ffwb-dark);color:#fff;font-family:'Didact Gothic',sans-serif;font-size:.63rem;font-weight:700;letter-spacing:1.5px;padding:4px 10px;border-radius:4px}
+    .fdic-text{font-size:.68rem;color:var(--ffwb-text-muted)}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+    /* RESPONSIVE */
+    @media(max-width:900px){
+      .auth-left{flex:0 0 42%;padding:36px 32px}
+      .auth-right{padding:36px 28px}
+    }
+    @media(max-width:700px){
+      body{flex-direction:column;overflow:auto}
+      .auth-left{flex:0 0 auto;padding:28px 22px 22px;min-height:auto}
+      .auth-left .auth-hero h1{font-size:1.45rem;margin-bottom:8px}
+      .auth-left .auth-hero p{display:none}
+      .auth-stats{display:none}
+      .auth-right{padding:24px 18px 36px;align-items:flex-start}
+      .auth-left::before,.auth-left::after{display:none}
+      .accent-bar{width:100%;height:3px;top:auto;bottom:0;left:0}
+    }
+    @media(max-width:400px){
+      .form-card{padding:22px 16px}
+      .auth-right{padding:20px 14px 30px}
+    }
+  </style>
+</head>
+<body>
+
+<!-- LEFT PANEL -->
+<div class="auth-left">
+  <div class="accent-bar"></div>
+  <div class="texture"></div>
+  <div class="auth-brand">
+    <img src="{% static 'images/ffwb_dark.png' %}" alt="First Federal Westminster Bank" style="height:42px;width:auto;display:block;">
+  </div>
+  <div class="auth-hero">
+    <div class="deco-badge">
+      <i class="fa fa-shield"></i>
+      <span>Bank-Grade Security &nbsp;·&nbsp; 256-bit Encryption</span>
+    </div>
+    <h1>People &amp; places<br>you <em>trust.</em></h1>
+    <p>Welcome back to your secure online banking portal. Manage your accounts, transfers, and loan details  anytime, anywhere.</p>
+  </div>
+  <div class="auth-stats">
+    <div class="stat-item"><span class="val">64</span><span class="lbl">Years serving you</span></div>
+    <div class="stat-item"><span class="val">$846M+</span><span class="lbl">Home loans since 2000</span></div>
+    <div class="stat-item"><span class="val">99.9%</span><span class="lbl">Uptime SLA</span></div>
+  </div>
+</div>
+
+<!-- RIGHT PANEL -->
+<div class="auth-right">
+  <div class="auth-form-wrap">
+    <div class="form-header">
+      <span class="eyebrow">Online Banking</span>
+      <h2>Welcome back</h2>
+      <p class="subtitle">Sign in to your account to continue</p>
+    </div>
+
+    {% if messages %}
+      {% for message in messages %}
+      <div class="alert-error"><i class="bi bi-exclamation-circle-fill"></i>{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+
+    <div class="form-card">
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="nx-label">Email Address</label>
+          <div class="input-wrap">
+            <i class="fa fa-envelope input-icon"></i>
+            <input type="email" name="email" class="nx-input has-icon" placeholder="you@example.com" value="{{ form.email.value|default:'' }}" autocomplete="email" required>
+          </div>
+          {% if form.email.errors %}<p class="field-error">{{ form.email.errors.0 }}</p>{% endif %}
+        </div>
+        <div class="mb-4">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <label class="nx-label" style="margin-bottom:0;">Login PIN</label>
+            <a href="{% url 'forgot_pin' %}" class="auth-link" style="font-size:.75rem;">Forgot PIN?</a>
+          </div>
+          <div class="input-wrap">
+            <i class="fa fa-lock input-icon"></i>
+            <input type="password" name="login_pin" id="pinInput" class="nx-input has-icon" placeholder="••••••" maxlength="6" inputmode="numeric" autocomplete="current-password" required style="padding-right:42px!important;">
+            <button type="button" class="toggle-pass" onclick="togglePin()"><i class="bi bi-eye" id="pinEye"></i></button>
+          </div>
+          {% if form.login_pin.errors %}<p class="field-error">{{ form.login_pin.errors.0 }}</p>{% endif %}
+        </div>
+        <div class="d-flex align-items-center gap-2 mb-4">
+          <input type="checkbox" name="remember" id="remember" class="form-check-input" style="width:16px;height:16px;cursor:pointer;border-color:var(--ffwb-gray-light);">
+          <label for="remember" style="font-size:.82rem;color:var(--ffwb-text-muted);cursor:pointer;">Keep me signed in</label>
+        </div>
+        <button type="submit" class="btn-primary-ffwb">
+          <i class="fa fa-sign-in"></i> Sign In to Online Banking
+        </button>
+      </form>
+    </div>
+
+    {% comment %} <div class="enroll-banner">
+      <p><strong>New to online banking?</strong><br>Enroll and get started in minutes.</p>
+      <a href="{% url 'signup' %}" class="btn-enroll">Enroll Now</a>
+    </div> {% endcomment %}
+
+    <div class="fdic-row">
+      <span class="fdic-pill">FDIC</span>
+      <span class="fdic-text">Deposits insured up to $250,000 per depositor</span>
+    </div>
+
+    <p class="auth-footnote">
+      By signing in you agree to our <a href="#">Terms of Service</a> &amp; <a href="#">Privacy Policy</a>
+    </p>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function togglePin() {
+  const inp = document.getElementById('pinInput');
+  const eye = document.getElementById('pinEye');
+  if (inp.type === 'password') { inp.type='text'; eye.className='bi bi-eye-slash'; }
+  else { inp.type='password'; eye.className='bi bi-eye'; }
+}
+</script>
+</body>
+</html>

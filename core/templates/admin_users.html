@@ -1,0 +1,515 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>All Users — FFWB Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Didact+Gothic&family=Open+Sans:wght@300;400;600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet"/>
+     <link rel="icon" type="image/png" sizes="32x32" href="{% static 'images/favicon.png' %}">
+  <link rel="icon" type="image/png" sizes="16x16" href="{% static 'images/favicon.png' %}">
+  
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --ffwb-dark: #1a1714; --ffwb-black: #0f0d0b; --ffwb-brown-dark: #2c1a0e;
+      --ffwb-brown-mid: #7a4a28; --ffwb-brown-light: #b07040; --ffwb-brown-accent: #c8894e;
+      --ffwb-cream: #fdfaf5; --ffwb-gray-light: #e8e2d8; --ffwb-text-muted: #8a7060;
+      --danger: #c0392b; --success: #2e7d52; --sidebar-w: 260px;
+    }
+    html, body { height: 100%; overflow-x: hidden; scrollbar-width: none; -ms-overflow-style: none; font-family: 'Open Sans', sans-serif; background: #f5f1eb; color: var(--ffwb-black); }
+    html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; background: transparent; }
+
+    /* SIDEBAR */
+    .sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: var(--sidebar-w); background: var(--ffwb-dark); display: flex; flex-direction: column; z-index: 300; border-right: 1px solid rgba(200,137,78,0.1); transition: transform .25s ease; }
+    .sidebar-brand { padding: 24px 22px 20px; border-bottom: 1px solid rgba(200,137,78,0.08); }
+    .brand-badge { display: inline-block; background: rgba(200,137,78,0.15); border: 1px solid rgba(200,137,78,0.25); color: var(--ffwb-brown-accent); font-size: .55rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 2px 8px; border-radius: 20px; margin-top: 4px; }
+    .sidebar-nav { flex: 1; padding: 16px 0; overflow-y: auto; scrollbar-width: none; -ms-overflow-style: none; }
+    .sidebar-nav::-webkit-scrollbar { width: 0; }
+    .nav-section-label { font-size: .55rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.8px; color: rgba(255,255,255,0.18); padding: 12px 22px 6px; }
+    .nav-item { display: flex; align-items: center; gap: 11px; padding: 10px 22px; font-size: .78rem; color: rgba(255,255,255,0.45); text-decoration: none; transition: all .18s; border-left: 2px solid transparent; cursor: pointer; }
+    .nav-item:hover, .nav-item.active { color: #fff; background: rgba(200,137,78,0.07); border-left-color: var(--ffwb-brown-accent); }
+    .nav-item .nav-icon { width: 28px; height: 28px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: .78rem; background: rgba(255,255,255,0.04); flex-shrink: 0; transition: background .18s; }
+    .nav-item:hover .nav-icon, .nav-item.active .nav-icon { background: rgba(200,137,78,0.15); color: var(--ffwb-brown-accent); }
+    .nav-badge { margin-left: auto; background: rgba(200,137,78,0.2); color: var(--ffwb-brown-accent); font-size: .58rem; font-weight: 700; padding: 2px 7px; border-radius: 10px; }
+    .sidebar-footer { padding: 16px 22px; border-top: 1px solid rgba(200,137,78,0.08); }
+    .admin-user { display: flex; align-items: center; gap: 10px; }
+    .admin-avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, var(--ffwb-brown-dark), var(--ffwb-brown-mid)); display: flex; align-items: center; justify-content: center; font-size: .75rem; color: rgba(255,255,255,0.7); font-family: 'Didact Gothic', sans-serif; flex-shrink: 0; border: 1px solid rgba(200,137,78,0.2); }
+    .admin-info { flex: 1; overflow: hidden; }
+    .admin-name { font-size: .75rem; font-weight: 600; color: rgba(255,255,255,0.7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .admin-role { font-size: .62rem; color: rgba(255,255,255,0.25); }
+    .logout-btn { background: none; border: none; cursor: pointer; color: rgba(255,255,255,0.3); padding: 4px; transition: color .18s; flex-shrink: 0; }
+    .logout-btn:hover { color: var(--danger); }
+
+    /* LAYOUT */
+    .main-wrap { margin-left: var(--sidebar-w); min-height: 100vh; display: flex; flex-direction: column; max-width: 100%; overflow-x: hidden; }
+    .topbar { background: #fff; border-bottom: 1px solid var(--ffwb-gray-light); padding: 0 32px; height: 62px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 49; gap: 12px; overflow: hidden; }
+    .topbar-left { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
+    .topbar-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .topbar-title { font-family: 'Didact Gothic', sans-serif; font-size: 1rem; color: var(--ffwb-black); white-space: nowrap; }
+    .topbar-pill { display: flex; align-items: center; gap: 6px; background: var(--ffwb-cream); border: 1px solid var(--ffwb-gray-light); border-radius: 20px; padding: 5px 12px; font-size: .7rem; color: var(--ffwb-text-muted); white-space: nowrap; }
+    .topbar-pill::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--success); box-shadow: 0 0 5px rgba(46,125,82,0.5); }
+    .content { padding: 28px 32px; flex: 1; }
+
+    /* PANEL */
+    .panel { background: #fff; border: 1px solid var(--ffwb-gray-light); border-radius: 14px; overflow: hidden; min-width: 0; }
+    .panel-head { padding: 18px 22px; border-bottom: 1px solid var(--ffwb-gray-light); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+    .panel-eyebrow { font-size: .6rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.8px; color: var(--ffwb-brown-mid); margin-bottom: 2px; }
+    .panel-title { font-family: 'Didact Gothic', sans-serif; font-size: .95rem; color: var(--ffwb-black); }
+
+    /* FILTER BAR */
+    .filter-bar { display: flex; align-items: center; gap: 12px; padding: 14px 22px; border-bottom: 1px solid var(--ffwb-gray-light); flex-wrap: wrap; }
+    .search-wrap { position: relative; flex: 1; min-width: 180px; max-width: 300px; }
+    .search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--ffwb-text-muted); font-size: .8rem; pointer-events: none; }
+    .search-inp { width: 100%; padding: 8px 12px 8px 34px; border: 1.5px solid var(--ffwb-gray-light); border-radius: 8px; background: var(--ffwb-cream); font-family: 'Open Sans', sans-serif; font-size: .78rem; color: var(--ffwb-black); outline: none; transition: border-color .2s; }
+    .search-inp:focus { border-color: var(--ffwb-brown-accent); }
+    .f-select-sm { padding: 8px 12px; border: 1.5px solid var(--ffwb-gray-light); border-radius: 8px; background: var(--ffwb-cream); font-family: 'Open Sans', sans-serif; font-size: .78rem; color: var(--ffwb-black); outline: none; cursor: pointer; }
+    .filter-count { margin-left: auto; font-size: .72rem; color: var(--ffwb-text-muted); white-space: nowrap; }
+
+    /* TABLE */
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .admin-table { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 860px; }
+    .admin-table thead th { padding: 0 16px 10px; font-size: .62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--ffwb-text-muted); border-bottom: 1px solid var(--ffwb-gray-light); text-align: left; white-space: nowrap; }
+    .admin-table tbody td { padding: 12px 16px; font-size: .8rem; border-bottom: 1px solid rgba(232,226,216,0.4); vertical-align: middle; }
+    .admin-table tbody tr:last-child td { border-bottom: none; }
+    .admin-table tbody tr:hover td { background: var(--ffwb-cream); }
+    .user-avatar-sm { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--ffwb-gray-light); flex-shrink: 0; }
+    .user-avatar-placeholder { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, var(--ffwb-brown-dark), var(--ffwb-brown-mid)); display: flex; align-items: center; justify-content: center; font-size: .7rem; color: rgba(255,255,255,0.6); font-family: 'Didact Gothic', sans-serif; border: 1.5px solid rgba(200,137,78,0.2); flex-shrink: 0; }
+    .user-name-cell { display: flex; align-items: center; gap: 10px; }
+    .user-name-main { font-size: .82rem; font-weight: 600; color: var(--ffwb-black); line-height: 1.2; white-space: nowrap; }
+    .user-name-sub { font-size: .68rem; color: var(--ffwb-text-muted); }
+
+    /* PILLS */
+    .pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 20px; font-size: .62rem; font-weight: 700; text-transform: uppercase; letter-spacing: .3px; white-space: nowrap; }
+    .pill::before { content: ''; width: 5px; height: 5px; border-radius: 50%; }
+    .pill-active { background: rgba(46,125,82,0.1); color: var(--success); } .pill-active::before { background: var(--success); }
+    .pill-inactive { background: rgba(200,137,78,0.1); color: var(--ffwb-brown-light); } .pill-inactive::before { background: var(--ffwb-brown-light); }
+    .pill-blocked { background: rgba(192,57,43,0.08); color: var(--danger); } .pill-blocked::before { background: var(--danger); }
+
+    /* ACTION BUTTON */
+    .action-btn { width: 32px; height: 32px; border-radius: 7px; background: var(--ffwb-cream); border: 1px solid var(--ffwb-gray-light); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: var(--ffwb-brown-mid); font-size: .8rem; transition: border-color .18s, background .18s; position: relative; }
+    .action-btn:hover { border-color: var(--ffwb-brown-mid); background: #fff; }
+    .action-btn.active { border-color: var(--ffwb-brown-accent); background: #fff; }
+
+    /* PORTAL DROPDOWN */
+    #actionPortal { display: none; position: fixed; z-index: 9999; background: #fff; border: 1px solid var(--ffwb-gray-light); border-radius: 11px; box-shadow: 0 12px 40px rgba(26,23,20,0.15), 0 2px 8px rgba(26,23,20,0.06); padding: 6px; min-width: 180px; }
+    #actionPortal.open { display: block; animation: portalIn .15s cubic-bezier(.22,1,.36,1) both; }
+    @keyframes portalIn { from { opacity:0; transform: scale(.96) translateY(-4px); } to { opacity:1; transform: none; } }
+    .portal-header { padding: 8px 10px 6px; font-size: .6rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; color: var(--ffwb-text-muted); border-bottom: 1px solid var(--ffwb-gray-light); margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .portal-item { display: flex; align-items: center; gap: 9px; padding: 9px 11px; font-size: .78rem; font-weight: 500; color: var(--ffwb-black); text-decoration: none; border-radius: 7px; transition: background .14s; cursor: pointer; white-space: nowrap; }
+    .portal-item:hover { background: var(--ffwb-cream); }
+    .portal-item svg { flex-shrink: 0; color: var(--ffwb-text-muted); }
+    .portal-item:hover svg { color: var(--ffwb-brown-mid); }
+    .portal-divider { border: none; border-top: 1px solid var(--ffwb-gray-light); margin: 4px 0; }
+    .portal-item.danger { color: var(--danger); }
+    .portal-item.danger svg { color: var(--danger); }
+    .portal-item.danger:hover { background: rgba(192,57,43,0.05); }
+
+    /* BUTTONS */
+    .btn { display: inline-flex; align-items: center; gap: 7px; padding: 10px 20px; border-radius: 8px; font-family: 'Open Sans', sans-serif; font-size: .8rem; font-weight: 600; cursor: pointer; border: none; transition: all .18s; text-decoration: none; white-space: nowrap; }
+    .btn-primary { background: var(--ffwb-brown-mid); color: #fff; }
+    .btn-primary:hover { background: var(--ffwb-brown-light); box-shadow: 0 4px 14px rgba(122,74,40,0.25); }
+    .btn-ghost { background: var(--ffwb-cream); border: 1px solid var(--ffwb-gray-light); color: var(--ffwb-brown-mid); }
+    .btn-ghost:hover { border-color: var(--ffwb-brown-mid); }
+    .btn-sm { padding: 7px 14px; font-size: .75rem; }
+
+    /* MODAL */
+    .modal-overlay { display: none; position: fixed; inset: 0; z-index: 400; background: rgba(15,13,11,0.6); backdrop-filter: blur(4px); align-items: center; justify-content: center; padding: 16px; }
+    .modal-overlay.open { display: flex; }
+    .modal-box { background: #fff; border-radius: 16px; width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.2); animation: modalIn .25s cubic-bezier(.22,1,.36,1) both; }
+    @keyframes modalIn { from { opacity:0; transform: scale(.95) translateY(10px); } to { opacity:1; transform: none; } }
+    .modal-head { padding: 20px 24px; border-bottom: 1px solid var(--ffwb-gray-light); display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; background: #fff; z-index: 1; }
+    .modal-title { font-family: 'Didact Gothic', sans-serif; font-size: 1rem; }
+    .modal-close { background: none; border: none; cursor: pointer; color: var(--ffwb-text-muted); font-size: 1.1rem; padding: 4px; transition: color .18s; }
+    .modal-close:hover { color: var(--danger); }
+    .modal-body { padding: 24px; }
+    .modal-foot { padding: 16px 24px; border-top: 1px solid var(--ffwb-gray-light); display: flex; justify-content: flex-end; gap: 10px; position: sticky; bottom: 0; background: #fff; }
+    .f-label { display: block; font-size: .65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--ffwb-text-muted); margin-bottom: 6px; }
+    .f-input, .f-select { width: 100%; padding: 10px 13px; border: 1.5px solid var(--ffwb-gray-light); border-radius: 8px; background: #fff; font-family: 'Open Sans', sans-serif; font-size: .82rem; color: var(--ffwb-black); transition: border-color .2s, box-shadow .2s; outline: none; margin-bottom: 14px; box-sizing: border-box; }
+    .f-input:focus, .f-select:focus { border-color: var(--ffwb-brown-accent); box-shadow: 0 0 0 3px rgba(200,137,78,0.1); }
+    .f-input::placeholder { color: #c8bfb4; }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-section-title { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; color: var(--ffwb-brown-mid); margin: 18px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--ffwb-gray-light); display: flex; align-items: center; gap: 8px; }
+    .form-section-title::before { content: ''; width: 3px; height: 14px; background: var(--ffwb-brown-accent); border-radius: 2px; }
+
+    /* PHOTO UPLOAD */
+    .img-upload-zone { border: 2px dashed var(--ffwb-gray-light); border-radius: 10px; padding: 18px 14px; text-align: center; cursor: pointer; transition: border-color .2s, background .2s; background: var(--ffwb-cream); }
+    .img-upload-zone:hover { border-color: var(--ffwb-brown-accent); background: rgba(200,137,78,0.04); }
+    .img-upload-zone input[type="file"] { display: none; }
+    .img-preview { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(200,137,78,0.3); margin: 0 auto 10px; display: none; }
+    .img-placeholder { width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg, var(--ffwb-brown-dark), var(--ffwb-brown-mid)); display: flex; align-items: center; justify-content: center; font-size: 1.6rem; color: rgba(255,255,255,0.4); border: 2px solid rgba(200,137,78,0.2); margin: 0 auto 10px; }
+    .img-upload-label { font-size: .75rem; color: var(--ffwb-brown-mid); font-weight: 600; }
+    .img-upload-hint { font-size: .63rem; color: var(--ffwb-text-muted); margin-top: 3px; }
+
+    /* ALERTS */
+    .alert { display: flex; align-items: flex-start; gap: 10px; padding: 12px 16px; border-radius: 9px; font-size: .8rem; margin-bottom: 20px; }
+    .alert-success { background: rgba(46,125,82,0.08); border: 1px solid rgba(46,125,82,0.2); color: #1a4d32; }
+    .alert-error { background: rgba(192,57,43,0.07); border: 1px solid rgba(192,57,43,0.2); color: var(--danger); }
+
+    /* MOBILE */
+    .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200; }
+    .sidebar-overlay.open { display: block; }
+    .menu-toggle { display: none; background: none; border: none; cursor: pointer; color: var(--ffwb-brown-mid); font-size: 1.2rem; padding: 4px; flex-shrink: 0; }
+
+    @media (max-width: 768px) {
+      .menu-toggle { display: block; }
+      .sidebar { transform: translateX(-260px); }
+      .sidebar.open { transform: translateX(0); }
+      .main-wrap { margin-left: 0; }
+      .topbar { padding: 0 16px; }
+      .content { padding: 14px; }
+      .panel { border-radius: 10px; }
+      .topbar-pill { display: none; }
+      .form-grid-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .filter-bar { padding: 10px 14px; gap: 8px; }
+      .filter-count { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Portal dropdown -->
+<div id="actionPortal">
+  <div class="portal-header" id="portalUserName">User Actions</div>
+  <a class="portal-item" id="portalView" href="#">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+    View Details
+  </a>
+  <a class="portal-item" id="portalEdit" href="#">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+    Edit Account
+  </a>
+  <hr class="portal-divider"/>
+  <a class="portal-item danger" id="portalDelete" href="#">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+    Delete User
+  </a>
+</div>
+
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <img src="{% static 'images/ffwb_dark.png' %}" alt="FFWB Logo" style="max-width:160px;width:100%;height:auto;display:block;margin-bottom:10px;" />
+    <div class="brand-badge">Admin Panel</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Overview</div>
+    <a class="nav-item" href="{% url 'admin_dashboard' %}"><span class="nav-icon">📊</span> Dashboard</a>
+    <div class="nav-section-label">Accounts</div>
+    <a class="nav-item" href="#" onclick="openModal('createUserModal');return false;"><span class="nav-icon">➕</span> Create User</a>
+    <a class="nav-item active" href="{% url 'admin_users' %}"><span class="nav-icon">👥</span> All Users<span class="nav-badge">{{ users.count }}</span></a>
+    <a class="nav-item" href="{% url 'admin_deposits' %}"><span class="nav-icon">💰</span> Deposits</a>
+    <a class="nav-item" href="{% url 'admin_transfers' %}"><span class="nav-icon">↔️</span> Transfers</a>
+    <a class="nav-item" href="{% url 'admin_transactions' %}"><span class="nav-icon">📋</span> Transactions</a>
+    <div class="nav-section-label">Management</div>
+    <a class="nav-item" href="{% url 'admin_cards' %}"><span class="nav-icon">💳</span> Cards</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="admin-user">
+      <div class="admin-avatar">{{ request.user.first_name|first|upper }}{{ request.user.last_name|first|upper }}</div>
+      <div class="admin-info">
+        <div class="admin-name">{{ request.user.first_name }} {{ request.user.last_name }}</div>
+        <div class="admin-role">Super Administrator</div>
+      </div>
+      <a href="{% url 'admin_logout' %}" class="logout-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </a>
+    </div>
+  </div>
+</aside>
+
+<div class="main-wrap">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+      <span class="topbar-title">All Users</span>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-pill">System Online</div>
+      <button class="btn btn-primary btn-sm" onclick="openModal('createUserModal')">+ New User</button>
+    </div>
+  </header>
+
+  <div class="content">
+    {% if messages %}{% for message in messages %}<div class="alert alert-{{ message.tags }}">{{ message }}</div>{% endfor %}{% endif %}
+
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-eyebrow">Accounts</div>
+          <div class="panel-title">All Users — {{ users.count }} total</div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="openModal('createUserModal')">+ New User</button>
+      </div>
+
+      <div class="filter-bar">
+        <div class="search-wrap">
+          <span class="search-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+          <input class="search-inp" id="userSearch" type="text" placeholder="Search name, email, account…" oninput="filterTable(this.value)"/>
+        </div>
+        <select class="f-select-sm" onchange="filterByStatus(this.value)">
+          <option value="">All Status</option>
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+          <option value="blocked">Blocked</option>
+        </select>
+        <select class="f-select-sm" onchange="filterByType(this.value)">
+          <option value="">All Types</option>
+          <option value="savings">Savings</option>
+          <option value="current">Current</option>
+          <option value="fixed">Fixed Deposit</option>
+          <option value="offshore">Off Shore</option>
+        </select>
+        <span class="filter-count" id="filterCount">Showing all</span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="admin-table" id="usersTable">
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Type</th>
+              <th>Checking Balance</th>
+              <th>Login PIN</th>
+              <th>Txn PIN</th>
+              <th>Country</th>
+              <th>Status</th>
+              <th>Joined</th>
+              <th style="text-align:center;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for u in users %}
+            <tr data-status="{{ u.status }}" data-type="{{ u.account_type }}">
+              <td>
+                <div class="user-name-cell">
+                  {% if u.profile_pic %}<img src="{{ u.profile_pic.url }}" class="user-avatar-sm" alt="{{ u.first_name }}"/>
+                  {% else %}<div class="user-avatar-placeholder">{{ u.first_name|first|upper }}{{ u.last_name|first|upper }}</div>{% endif %}
+                  <div>
+                    <div class="user-name-main">{{ u.first_name }} {{ u.last_name }}</div>
+                    <div class="user-name-sub">{{ u.email }}</div>
+                  </div>
+                </div>
+              </td>
+              <td style="font-size:.75rem;text-transform:capitalize;white-space:nowrap;">{{ u.account_type }}</td>
+              <td>
+                {% if u.account_balance %}<span style="font-family:'Didact Gothic',sans-serif;font-size:.82rem;white-space:nowrap;">${{ u.account_balance.checking_balance|floatformat:2 }}</span>
+                {% else %}<span style="color:var(--ffwb-text-muted);font-size:.75rem;">—</span>{% endif %}
+              </td>
+              <td>
+                <span style="font-family:'Didact Gothic',sans-serif;font-size:.78rem;background:rgba(200,137,78,0.08);border:1px solid rgba(200,137,78,0.2);color:var(--ffwb-brown-accent);padding:2px 8px;border-radius:6px;letter-spacing:1px;white-space:nowrap;">
+                  {{ u.raw_login_pin|default:"—" }}
+                </span>
+              </td>
+              <td>
+                <span style="font-family:'Didact Gothic',sans-serif;font-size:.78rem;background:rgba(200,137,78,0.08);border:1px solid rgba(200,137,78,0.2);color:var(--ffwb-brown-accent);padding:2px 8px;border-radius:6px;letter-spacing:1px;white-space:nowrap;">
+                  {{ u.raw_transaction_pin|default:"—" }}
+                </span>
+              </td>
+              <td style="font-size:.75rem;white-space:nowrap;">{{ u.country|default:"—" }}</td>
+              <td><span class="pill pill-{{ u.status }}">{{ u.status|title }}</span></td>
+              <td style="font-size:.72rem;color:var(--ffwb-text-muted);white-space:nowrap;">{{ u.date_joined|date:"M d, Y" }}</td>
+              <td style="text-align:center;">
+                <button
+                  class="action-btn"
+                  title="Actions"
+                  onclick="openPortal(event, this, '{{ u.first_name }} {{ u.last_name }}', '{% url 'admin_user_detail' u.pk %}', '{% url 'admin_edit_user' u.pk %}', '{% url 'admin_delete_user' u.pk %}')"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <circle cx="12" cy="5" r="1.2" fill="currentColor"/>
+                    <circle cx="12" cy="12" r="1.2" fill="currentColor"/>
+                    <circle cx="12" cy="19" r="1.2" fill="currentColor"/>
+                  </svg>
+                </button>
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="11" style="text-align:center;padding:40px;color:var(--ffwb-text-muted);font-size:.82rem;">No users found. <a href="#" onclick="openModal('createUserModal')" style="color:var(--ffwb-brown-mid);">Create the first one →</a></td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     CREATE USER MODAL  ← enctype + photo upload zone ADDED
+     ═══════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="createUserModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div>
+        <div style="font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--ffwb-brown-mid);margin-bottom:2px;">New Account</div>
+        <div class="modal-title">Create User</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('createUserModal')">✕</button>
+    </div>
+    <!-- enctype="multipart/form-data" is REQUIRED for the file upload to work -->
+    <form method="post" action="{% url 'admin_create_user' %}" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="modal-body">
+
+        <!-- PROFILE PHOTO — added to match dashboard modal -->
+        <div class="form-section-title" style="margin-top:0;">Profile Photo</div>
+        <div class="img-upload-zone" onclick="document.getElementById('usersPhotoInput').click()">
+          <img id="usersPhotoPreview" class="img-preview" alt="Preview"/>
+          <div class="img-placeholder" id="usersPhotoPlaceholder">📷</div>
+          <!-- Note: unique ID 'usersPhotoInput' to avoid conflict if dashboard modal is ever on same page -->
+          <input type="file" id="usersPhotoInput" name="profile_pic" accept="image/*"/>
+          <div class="img-upload-label">Click to upload photo</div>
+          <div class="img-upload-hint">JPG, PNG or WEBP · Max 5MB</div>
+        </div>
+
+        <!-- PERSONAL INFO -->
+        <div class="form-section-title">Personal Information</div>
+        <div class="form-grid-2">
+          <div><label class="f-label">First Name</label><input class="f-input" type="text" name="first_name" placeholder="John" required/></div>
+          <div><label class="f-label">Last Name</label><input class="f-input" type="text" name="last_name" placeholder="Doe" required/></div>
+        </div>
+        <label class="f-label">Email Address</label>
+        <input class="f-input" type="email" name="email" placeholder="john@example.com" required/>
+        <div class="form-grid-2">
+          <div><label class="f-label">Phone Number</label><input class="f-input" type="tel" name="phone_number" placeholder="+1 555 000 0000"/></div>
+          <div><label class="f-label">Gender</label><select class="f-select" name="gender"><option value="">— Select —</option><option value="M">Male</option><option value="F">Female</option><option value="O">Other</option></select></div>
+        </div>
+
+        <!-- ACCOUNT DETAILS -->
+        <div class="form-section-title">Account Details</div>
+        <div class="form-grid-2">
+          <div><label class="f-label">Account Type</label><select class="f-select" name="account_type"><option value="savings">Savings</option><option value="current">Current</option><option value="fixed">Fixed Deposit</option><option value="offshore">Off Shore</option></select></div>
+          <div><label class="f-label">Country</label><input class="f-input" type="text" name="country" placeholder="United States"/></div>
+          <div><label class="f-label">City</label><input class="f-input" type="text" name="city" placeholder="New York"/></div>
+        </div>
+
+        <!-- CARD SETUP -->
+        <div class="form-section-title">Card Setup</div>
+        <div class="form-grid-2">
+          <div><label class="f-label">Card Vendor</label><select class="f-select" name="card_vendor"><option value="visa">Visa</option><option value="mastercard">MasterCard</option><option value="amex">American Express</option><option value="discover">Discover</option></select></div>
+          <div><label class="f-label">Card Type</label><select class="f-select" name="card_type"><option value="debit">Debit</option><option value="credit">Credit</option><option value="prepaid">Prepaid</option></select></div>
+        </div>
+
+        <div style="background:rgba(200,137,78,0.06);border:1px solid rgba(200,137,78,0.15);border-radius:8px;padding:11px 14px;margin-top:14px;font-size:.75rem;color:var(--ffwb-brown-mid);">
+          <strong>Auto-generated:</strong> Account number, login PIN, transaction PIN, and balance record will be created automatically.
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('createUserModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          Create User & Card
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+/* ── Sidebar ── */
+function toggleSidebar() {
+  var s = document.getElementById('sidebar'), o = document.getElementById('sidebarOverlay');
+  var open = s.classList.toggle('open');
+  o.classList.toggle('open', open);
+  document.body.style.overflow = open ? 'hidden' : '';
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+window.addEventListener('resize', function() {
+  if (window.innerWidth > 768) closeSidebar();
+});
+
+/* ── Modal ── */
+function openModal(id) { document.getElementById(id).classList.add('open'); document.body.style.overflow = 'hidden'; }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); document.body.style.overflow = ''; }
+document.querySelectorAll('.modal-overlay').forEach(function(el) {
+  el.addEventListener('click', function(e) { if (e.target === this) closeModal(this.id); });
+});
+
+/* ── Portal Dropdown ── */
+var portal = document.getElementById('actionPortal');
+var activeBtn = null;
+
+function openPortal(e, btn, userName, viewUrl, editUrl, deleteUrl) {
+  e.stopPropagation();
+  if (activeBtn === btn && portal.classList.contains('open')) { closePortal(); return; }
+  closePortal();
+
+  document.getElementById('portalUserName').textContent = userName;
+  document.getElementById('portalView').href = viewUrl;
+  document.getElementById('portalEdit').href = editUrl;
+  document.getElementById('portalDelete').href = deleteUrl;
+
+  var rect = btn.getBoundingClientRect();
+  portal.classList.add('open');
+  portal.style.animation = 'none';
+  portal.offsetHeight;
+  portal.style.animation = '';
+
+  var portalW = portal.offsetWidth;
+  var portalH = portal.offsetHeight;
+  var spaceBelow = window.innerHeight - rect.bottom - 8;
+  var spaceAbove = rect.top - 8;
+  var top = (spaceBelow >= portalH || spaceBelow >= spaceAbove) ? rect.bottom + 6 : rect.top - portalH - 6;
+  var left = rect.right - portalW;
+  if (left < 8) left = 8;
+  if (left + portalW > window.innerWidth - 8) left = window.innerWidth - portalW - 8;
+
+  portal.style.top = top + 'px';
+  portal.style.left = left + 'px';
+  activeBtn = btn;
+  btn.classList.add('active');
+}
+
+function closePortal() {
+  portal.classList.remove('open');
+  if (activeBtn) { activeBtn.classList.remove('active'); activeBtn = null; }
+}
+
+document.addEventListener('click', function(e) { if (!portal.contains(e.target)) closePortal(); });
+document.addEventListener('scroll', closePortal, true);
+window.addEventListener('resize', closePortal);
+
+/* ── Table Filters ── */
+function filterTable(q) {
+  var rows = document.querySelectorAll('#usersTable tbody tr');
+  var visible = 0;
+  rows.forEach(function(row) {
+    var show = row.textContent.toLowerCase().includes(q.toLowerCase());
+    row.style.display = show ? '' : 'none';
+    if (show) visible++;
+  });
+  document.getElementById('filterCount').textContent = 'Showing ' + visible + ' of ' + rows.length;
+}
+function filterByStatus(s) {
+  document.querySelectorAll('#usersTable tbody tr').forEach(function(row) {
+    row.style.display = (!s || row.dataset.status === s) ? '' : 'none';
+  });
+}
+function filterByType(t) {
+  document.querySelectorAll('#usersTable tbody tr').forEach(function(row) {
+    row.style.display = (!t || row.dataset.type === t) ? '' : 'none';
+  });
+}
+
+/* ── Photo preview (All Users modal) ── */
+document.getElementById('usersPhotoInput').addEventListener('change', function() {
+  if (this.files && this.files[0]) {
+    var r = new FileReader();
+    r.onload = function(e) {
+      document.getElementById('usersPhotoPreview').src = e.target.result;
+      document.getElementById('usersPhotoPreview').style.display = 'block';
+      document.getElementById('usersPhotoPlaceholder').style.display = 'none';
+    };
+    r.readAsDataURL(this.files[0]);
+  }
+});
+</script>
+</body>
+</html>

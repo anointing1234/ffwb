@@ -1,0 +1,353 @@
+{% extends "./base.html" %}
+{% block title %}Dashboard — First Federal Westminster Bank{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% load humanize %}
+{% block extra_head %}
+<style>
+  .greeting-time{font-size:.76rem;color:var(--ffwb-text-muted);letter-spacing:.3px}
+  .greeting-name{font-family:'Didact Gothic',sans-serif;font-size:1.5rem;color:var(--ffwb-black);margin:2px 0 0;line-height:1.2}
+
+  /* Savings card */
+  .savings-card{background:var(--ffwb-dark);border:1px solid rgba(200,137,78,.2);border-radius:14px;padding:22px 20px 18px;position:relative;overflow:hidden;height:100%}
+  .savings-card::before{content:'';position:absolute;top:-60px;right:-60px;width:220px;height:220px;background:radial-gradient(circle,rgba(200,137,78,.09) 0%,transparent 65%);border-radius:50%;pointer-events:none}
+  .savings-card .s-bar{position:absolute;top:0;left:0;width:3px;height:100%;background:linear-gradient(180deg,var(--ffwb-brown-accent),var(--ffwb-brown-dark));border-radius:14px 0 0 14px}
+  .savings-amount{font-family:'Didact Gothic',sans-serif;font-size:1.9rem;color:#fff;line-height:1;position:relative;z-index:1}
+  .savings-divider{border:none;border-top:1px solid rgba(200,137,78,.12);margin:14px 0}
+  .savings-stat-label{font-size:.6rem;text-transform:uppercase;letter-spacing:.6px;color:rgba(255,255,255,.3);margin-bottom:3px}
+
+  /* Mini cards */
+  .mini-card{background:#fff;border:1px solid var(--ffwb-gray-light);border-radius:12px;padding:14px 16px;height:100%;transition:box-shadow .2s,border-color .2s}
+  .mini-card:hover{box-shadow:0 4px 18px rgba(26,23,20,.08);border-color:rgba(200,137,78,.2)}
+  .mini-card-icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.82rem;margin-bottom:10px}
+  .icon-blue{background:rgba(99,179,237,.1);color:#63b3ed}
+  .icon-brown{background:rgba(200,137,78,.1);color:var(--ffwb-brown-accent)}
+  .icon-warm{background:rgba(176,112,64,.1);color:var(--ffwb-brown-light)}
+  .mini-card-label{font-size:.63rem;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--ffwb-text-muted);margin-bottom:4px}
+  .mini-card-value{font-family:'Didact Gothic',sans-serif;font-size:1.15rem;color:var(--ffwb-black);line-height:1}
+  .mini-card-sub{font-size:.66rem;color:var(--ffwb-text-muted);margin-top:3px}
+
+  /* Quick actions */
+  .actions-bar{background:#fff;border:1px solid var(--ffwb-gray-light);border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .actions-bar-label{font-size:.63rem;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--ffwb-text-muted);margin-right:4px;white-space:nowrap}
+  .action-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:7px;font-size:.78rem;font-family:'Open Sans',sans-serif;text-decoration:none!important;transition:all .18s;border:1px solid transparent;white-space:nowrap}
+  .action-btn-primary{background:var(--ffwb-brown-mid);color:#fff!important}
+  .action-btn-primary:hover{background:var(--ffwb-brown-light);box-shadow:0 3px 10px rgba(122,74,40,.2)}
+  .action-btn-ghost{background:var(--ffwb-cream);color:var(--ffwb-brown-mid)!important;border-color:var(--ffwb-gray-light)}
+  .action-btn-ghost:hover{border-color:var(--ffwb-brown-mid)}
+
+  /* Chart card */
+  .chart-card{background:#fff;border:1px solid var(--ffwb-gray-light);border-radius:14px;padding:20px;height:100%}
+  .chart-legend-dot{width:8px;height:8px;border-radius:2px;display:inline-block}
+
+  /* Bank card */
+  .bank-card-wrapper{display:flex;align-items:flex-start;justify-content:center;height:100%;padding:0}
+  .bank-card{background:linear-gradient(140deg,var(--ffwb-brown-dark) 0%,var(--ffwb-dark) 55%,#0a0908 100%);border:1px solid rgba(200,137,78,.2);border-radius:18px;padding:22px 24px;position:relative;overflow:hidden;width:100%;max-width:100%;aspect-ratio:1.586/1;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 8px 32px rgba(0,0,0,.3)}
+  .bank-card::before{content:'';position:absolute;top:-50px;right:-50px;width:200px;height:200px;background:radial-gradient(circle,rgba(200,137,78,.1) 0%,transparent 65%);border-radius:50%}
+  .bank-card .card-texture{position:absolute;inset:0;background-image:repeating-linear-gradient(112deg,rgba(255,255,255,.01) 0px,rgba(255,255,255,.01) 1px,transparent 1px,transparent 24px);pointer-events:none}
+  .card-chip{width:34px;height:25px;background:linear-gradient(135deg,rgba(200,137,78,.4),rgba(200,137,78,.15));border:1px solid rgba(200,137,78,.3);border-radius:5px;flex-shrink:0}
+  .card-field-label{font-size:.56rem;text-transform:uppercase;letter-spacing:.8px;color:rgba(200,137,78,.5);margin-bottom:2px}
+  .card-field-value{font-size:.78rem;font-weight:600;color:#fff;margin:0}
+  .card-number{font-family:'Didact Gothic',sans-serif;font-size:.9rem;letter-spacing:3px;color:rgba(255,255,255,.8);margin:0}
+
+  /* Txn table */
+  .txn-card{background:#fff;border:1px solid var(--ffwb-gray-light);border-radius:14px;padding:20px}
+  .txn-table{width:100%;border-collapse:separate;border-spacing:0;min-width:520px}
+  .txn-table thead th{font-size:.63rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ffwb-text-muted);padding:0 10px 10px;border-bottom:1px solid var(--ffwb-gray-light);white-space:nowrap}
+  .txn-table tbody td{padding:10px;font-size:.82rem;border-bottom:1px solid rgba(232,226,216,.4);vertical-align:middle}
+  .txn-table tbody tr:last-child td{border-bottom:none}
+  .txn-table tbody tr:hover td{background:var(--ffwb-cream)}
+  .txn-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0}
+  .txn-deposit{background:rgba(46,125,82,.1);color:#2e7d52}
+  .txn-transfer{background:rgba(200,137,78,.1);color:var(--ffwb-brown-accent)}
+  .txn-payment{background:rgba(192,57,43,.08);color:var(--danger)}
+  .stat-badge{display:inline-flex;align-items:center;gap:3px;font-size:.66rem;font-weight:700;padding:3px 8px;border-radius:20px;position:relative;z-index:1}
+  .stat-up{background:rgba(46,125,82,.15);color:#2e7d52}
+  .stat-down{background:rgba(192,57,43,.12);color:var(--danger)}
+  .pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:.63rem;font-weight:700;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
+  .pill::before{content:'';width:5px;height:5px;border-radius:50%;flex-shrink:0}
+  .pill-active,.pill-completed,.pill-approved{background:rgba(46,125,82,.1);color:#2e7d52}
+  .pill-active::before,.pill-completed::before,.pill-approved::before{background:#2e7d52}
+  .pill-pending{background:rgba(176,112,64,.1);color:var(--ffwb-brown-light)}
+  .pill-pending::before{background:var(--ffwb-brown-light)}
+  .pill-failed,.pill-declined{background:rgba(192,57,43,.08);color:var(--danger)}
+  .pill-failed::before,.pill-declined::before{background:var(--danger)}
+  .section-eyebrow{font-size:.6rem;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:var(--ffwb-brown-mid);display:block;margin-bottom:2px}
+  .section-title{font-family:'Didact Gothic',sans-serif;font-size:1.05rem;font-weight:400;color:var(--ffwb-black);margin:0}
+
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  .fade-up{animation:fadeUp .36s ease both}
+  .d1{animation-delay:.06s}.d2{animation-delay:.12s}.d3{animation-delay:.18s}
+
+  @media(max-width:575px){
+    .savings-amount{font-size:1.6rem}
+    .greeting-name{font-size:1.3rem}
+    .actions-bar{gap:8px}
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- GREETING -->
+<div class="row align-items-center mb-4 fade-up">
+  <div class="col">
+    <p class="greeting-time">{% now "l, N j" %} &nbsp;·&nbsp; Online Banking Portal</p>
+    <h2 class="greeting-name">
+      Good {% if hour < 12 %}morning{% elif hour < 17 %}afternoon{% else %}evening{% endif %},
+      {{ user.first_name }} 👋
+    </h2>
+  </div>
+  <div class="col-auto">
+    <a href="{% url 'transfer' %}"
+       style="display:inline-flex;align-items:center;gap:7px;background:var(--ffwb-brown-mid);color:#fff;font-family:'Didact Gothic',sans-serif;font-size:.82rem;border:none;border-radius:8px;padding:9px 18px;text-decoration:none;transition:background .2s;"
+       onmouseover="this.style.background='var(--ffwb-brown-light)'"
+       onmouseout="this.style.background='var(--ffwb-brown-mid)'">
+      <i class="bi bi-send-fill" style="font-size:.72rem;"></i>
+      <span class="d-none d-sm-inline">New Transfer</span>
+      <span class="d-sm-none">Transfer</span>
+    </a>
+  </div>
+</div>
+
+<!-- ROW 1: BALANCES -->
+<div class="row g-3 mb-3">
+  <div class="col-12 col-lg-4 fade-up d1">
+    <div class="savings-card">
+      <div class="s-bar"></div>
+      <div class="d-flex justify-content-between align-items-start mb-3" style="position:relative;z-index:1;">
+        <span class="section-eyebrow" style="color:rgba(200,137,78,.65);">Total Balance</span>
+        <span class="stat-badge stat-up"><i class="bi bi-arrow-up" style="font-size:.55rem;"></i> 12.4%</span>
+      </div>
+      <div class="savings-amount">
+        ${{ balance.checking_balance|intcomma }}
+        <span style="font-size:.85rem;color:rgba(255,255,255,.25);font-family:'Open Sans',sans-serif;font-weight:300;"> USD</span>
+      </div>
+      <p style="font-size:.68rem;color:rgba(255,255,255,.28);margin-top:5px;position:relative;z-index:1;">
+        {{ user.account_type }} &nbsp;·&nbsp; #{{ user.account_number }}
+      </p>
+      <hr class="savings-divider">
+      <div class="row g-0 text-center" style="position:relative;z-index:1;">
+        <div class="col-4">
+          <p class="savings-stat-label">Credits</p>
+          <p style="font-size:.78rem;font-weight:600;color:#4caf82;margin:0;">+${{ balance.total_credits|intcomma }}</p>
+        </div>
+        <div class="col-4" style="border-left:1px solid rgba(200,137,78,.1);border-right:1px solid rgba(200,137,78,.1);">
+          <p class="savings-stat-label">Debits</p>
+          <p style="font-size:.78rem;font-weight:600;color:#e57373;margin:0;">-${{ balance.total_debits|intcomma }}</p>
+        </div>
+        <div class="col-4">
+          <p class="savings-stat-label">Status</p>
+          <span class="pill pill-active">{{ user.status|title }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-8 fade-up d2">
+    <div class="row g-2 g-md-3">
+      <div class="col-6 col-sm-4">
+        <div class="mini-card">
+          <div class="mini-card-icon icon-blue"><i class="bi bi-bank"></i></div>
+          <p class="mini-card-label">Checking</p>
+          <p class="mini-card-value">${{ balance.checking_balance|intcomma }}</p>
+          <p class="mini-card-sub">US Dollar</p>
+        </div>
+      </div>
+      <div class="col-6 col-sm-4">
+        <div class="mini-card">
+          <div class="mini-card-icon icon-brown"><i class="bi bi-currency-pound"></i></div>
+          <p class="mini-card-label">GBP</p>
+          <p class="mini-card-value">£{{ balance.gbp|intcomma }}</p>
+          <p class="mini-card-sub">British Pound</p>
+        </div>
+      </div>
+      <div class="col-6 col-sm-4">
+        <div class="mini-card">
+          <div class="mini-card-icon icon-warm"><i class="bi bi-currency-euro"></i></div>
+          <p class="mini-card-label">EUR</p>
+          <p class="mini-card-value">€{{ balance.eur|intcomma }}</p>
+          <p class="mini-card-sub">Euro</p>
+        </div>
+      </div>
+      <div class="col-12">
+        <div class="actions-bar">
+          <span class="actions-bar-label">Quick Actions</span>
+          <a href="{% url 'transfer' %}" class="action-btn action-btn-primary">
+            <i class="bi bi-send" style="font-size:.72rem;"></i> Transfer
+          </a>
+          <a href="{% url 'transactions' %}" class="action-btn action-btn-ghost">
+            <i class="bi bi-list-ul" style="font-size:.72rem;"></i> History
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ROW 2: CHART + CARD -->
+<div class="row g-3 mb-3">
+  <div class="col-12 col-xl-8 fade-up d2">
+    <div class="chart-card">
+      <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <div>
+          <span class="section-eyebrow">Cash Flow</span>
+          <h3 class="section-title" style="font-size:1.2rem;">Overview</h3>
+        </div>
+        <div class="d-flex gap-3" style="font-size:.72rem;color:var(--ffwb-text-muted);">
+          <span class="d-flex align-items-center gap-1"><span class="chart-legend-dot" style="background:var(--ffwb-brown-accent);"></span> Income</span>
+          <span class="d-flex align-items-center gap-1"><span class="chart-legend-dot" style="background:var(--ffwb-gray-light);"></span> Expense</span>
+        </div>
+      </div>
+      <canvas id="cashFlowChart" height="160"></canvas>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-4 fade-up d3">
+    <div class="bank-card-wrapper">
+      <div class="bank-card">
+        <div class="card-texture"></div>
+        {% if card %}
+        <div class="d-flex justify-content-between align-items-start" style="position:relative;z-index:1;">
+          <div>
+            <p class="card-field-label">{{ card.card_type|title }} Card</p>
+            <p style="font-size:.85rem;font-weight:600;color:#fff;margin:0;font-family:'Didact Gothic',sans-serif;letter-spacing:.5px;">{{ card.vendor|upper }}</p>
+          </div>
+          <div class="card-chip"></div>
+        </div>
+        <p class="card-number" style="position:relative;z-index:1;">**** &nbsp;**** &nbsp;**** &nbsp;{{ card.card_number|slice:"-4:" }}</p>
+        <div class="d-flex justify-content-between" style="position:relative;z-index:1;">
+          <div>
+            <p class="card-field-label">Card Holder</p>
+            <p class="card-field-value">{{ user.first_name }} {{ user.last_name }}</p>
+          </div>
+          <div>
+            <p class="card-field-label">Expires</p>
+            <p class="card-field-value">{{ card.expiry_date|date:"m/y" }}</p>
+          </div>
+          <div>
+            <p class="card-field-label">Status</p>
+            <span class="pill pill-{{ card.status }}">{{ card.status|title }}</span>
+          </div>
+        </div>
+        {% else %}
+        <div class="text-center" style="position:relative;z-index:1;margin:auto;">
+          <i class="bi bi-credit-card" style="font-size:2rem;color:rgba(200,137,78,.2);"></i>
+          <p style="color:rgba(255,255,255,.3);font-size:.75rem;margin-top:10px;line-height:1.6;">No card linked yet.<br>Contact support to request one.</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ROW 3: TRANSACTIONS -->
+<div class="row g-3 fade-up d3">
+  <div class="col-12">
+    <div class="txn-card">
+      <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <div>
+          <span class="section-eyebrow">Activity</span>
+          <h5 class="section-title">Recent Transactions</h5>
+        </div>
+        <a href="{% url 'transactions' %}"
+           style="display:inline-flex;align-items:center;gap:5px;font-size:.73rem;color:var(--ffwb-brown-mid);text-decoration:none;border:1px solid var(--ffwb-gray-light);border-radius:7px;padding:6px 12px;transition:all .18s;white-space:nowrap;"
+           onmouseover="this.style.borderColor='var(--ffwb-brown-mid)';this.style.background='var(--ffwb-cream)'"
+           onmouseout="this.style.borderColor='var(--ffwb-gray-light)';this.style.background='transparent'">
+          View all <i class="bi bi-arrow-right" style="font-size:.65rem;"></i>
+        </a>
+      </div>
+
+      {% if recent_transactions %}
+      <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;">
+        <table class="txn-table">
+          <thead>
+            <tr>
+              <th>Description</th>
+              <th>Date</th>
+              <th style="text-align:right;">Amount</th>
+              <th style="text-align:right;">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for txn in recent_transactions %}
+            <tr>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <div class="txn-icon txn-{{ txn.transaction_type }}">
+                    <i class="bi bi-{% if txn.transaction_type == 'deposit' %}arrow-down-circle-fill{% elif txn.transaction_type == 'transfer' %}arrow-up-circle-fill{% else %}credit-card-fill{% endif %}"></i>
+                  </div>
+                  <div>
+                    <p style="margin:0;font-size:.82rem;font-weight:600;color:var(--ffwb-black);line-height:1.2;">{{ txn.description|truncatechars:28|default:txn.transaction_type|title }}</p>
+                    <p style="margin:0;font-size:.67rem;color:var(--ffwb-text-muted);">{{ txn.transaction_type|title }}</p>
+                  </div>
+                </div>
+              </td>
+              <td style="color:var(--ffwb-text-muted);font-size:.75rem;white-space:nowrap;">{{ txn.transaction_date|date:"M d, Y" }}</td>
+              <td style="text-align:right;">
+                <span style="font-family:'Didact Gothic',sans-serif;font-size:.85rem;{% if txn.transaction_type == 'deposit' %}color:#2e7d52;{% else %}color:var(--ffwb-black);{% endif %}white-space:nowrap;">
+                  {% if txn.transaction_type == 'deposit' %}+{% else %}-{% endif %}${{ txn.amount|intcomma }}
+                </span>
+              </td>
+              <td style="text-align:right;"><span class="pill pill-{{ txn.status }}">{{ txn.status|title }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="text-center py-5">
+        <i class="bi bi-inbox" style="font-size:2rem;color:var(--ffwb-gray-light);"></i>
+        <p style="color:var(--ffwb-text-muted);margin-top:10px;font-size:.8rem;">No transactions yet.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+new Chart(document.getElementById('cashFlowChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+    datasets: [
+      {
+        label: 'Income',
+        data: [8200,9500,7800,11000,9200,13000,10500,8689,9800,7600,11200,12400],
+        backgroundColor: (c) => {
+          const g = c.chart.ctx.createLinearGradient(0,0,0,220);
+          g.addColorStop(0,'rgba(200,137,78,0.82)');
+          g.addColorStop(1,'rgba(200,137,78,0.08)');
+          return g;
+        },
+        borderColor: 'transparent', borderRadius: 5, borderSkipped: false,
+      },
+      {
+        label: 'Expense',
+        data: [5100,6200,4800,7100,6500,8300,6900,5200,6100,4900,7500,8000],
+        backgroundColor: 'rgba(232,226,216,0.6)',
+        borderColor: 'transparent', borderRadius: 5, borderSkipped: false,
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: true,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: '#1a1714', borderColor: 'rgba(200,137,78,0.2)', borderWidth: 1,
+        titleColor: '#8a7060', bodyColor: '#fdfaf5', padding: 10, cornerRadius: 8,
+        callbacks: { label: c => ` $${c.parsed.y.toLocaleString()}` }
+      }
+    },
+    scales: {
+      x: { grid:{display:false}, ticks:{color:'#8a7060',font:{size:10}}, border:{display:false} },
+      y: { grid:{color:'rgba(232,226,216,0.5)'}, ticks:{color:'#8a7060',font:{size:10},callback:v=>'$'+(v/1000).toFixed(0)+'k'}, border:{display:false} }
+    },
+    barPercentage: 0.55, categoryPercentage: 0.7,
+  }
+});
+</script>
+{% endblock %}

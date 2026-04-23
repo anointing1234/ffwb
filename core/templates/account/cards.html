@@ -1,0 +1,101 @@
+{% extends "./base.html" %}
+{% block title %}Cards — Nexus Bank{% endblock %}
+{% block page_title %}My Cards{% endblock %}
+
+{% block content %}
+
+<div class="row g-4">
+  <div class="col-12 col-xl-5">
+    {% for card in cards %}
+    <div class="fade-up" style="animation-delay:{{ forloop.counter0 }}00ms;">
+      <!-- Card Visual -->
+      <div class="bank-card mb-3" style="{% if forloop.counter > 1 %}background:linear-gradient(135deg,#0f1a2a 0%,#071224 100%);border-color:rgba(99,179,237,0.25);{% endif %}">
+        <div class="d-flex justify-content-between align-items-start mb-4" style="position:relative;z-index:1;">
+          <div>
+            <p style="font-size:.72rem;color:{% if forloop.counter > 1 %}rgba(99,179,237,0.6){% else %}rgba(168,255,87,.6){% endif %};margin-bottom:2px;text-transform:uppercase;letter-spacing:.5px;">
+              {{ card.card_type|title }} Card
+            </p>
+            <p style="font-size:.95rem;font-weight:700;color:var(--text-primary);">{{ card.vendor|upper }}</p>
+          </div>
+          <div style="width:46px;height:30px;background:linear-gradient(135deg,rgba(255,255,255,0.15),rgba(255,255,255,0.05));border-radius:6px;border:1px solid rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;">
+            <span style="font-size:.6rem;letter-spacing:1px;color:rgba(255,255,255,.4);font-weight:700;">VISA</span>
+          </div>
+        </div>
+
+        <div style="position:relative;z-index:1;margin-bottom:24px;">
+          <div style="width:32px;height:24px;background:linear-gradient(135deg,rgba(255,200,0,0.4),rgba(255,140,0,0.2));border-radius:4px;border:1px solid rgba(255,200,0,0.2);margin-bottom:14px;"></div>
+          <p style="font-size:1.05rem;letter-spacing:4px;font-family:'Syne',sans-serif;font-weight:600;color:var(--text-primary);">
+            **** **** {{ card.account|slice:"-8:-4"|default:"0000" }} {{ card.account|slice:"-4:"|default:"0000" }}
+          </p>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-end" style="position:relative;z-index:1;">
+          <div>
+            <p style="font-size:.65rem;color:rgba(255,255,255,.35);margin-bottom:2px;text-transform:uppercase;letter-spacing:.8px;">Card Holder</p>
+            <p style="font-size:.9rem;font-weight:700;">{{ user.first_name|upper }} {{ user.last_name|upper }}</p>
+          </div>
+          <div>
+            <p style="font-size:.65rem;color:rgba(255,255,255,.35);margin-bottom:2px;text-transform:uppercase;letter-spacing:.8px;">Expires</p>
+            <p style="font-size:.9rem;font-weight:700;">{{ card.expiry_date|date:"m/y" }}</p>
+          </div>
+          <span class="pill pill-{{ card.status }}" style="font-size:.72rem;">{{ card.status|title }}</span>
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="nx-card text-center py-5 fade-up">
+      <i class="bi bi-credit-card-2-front" style="font-size:3.5rem;color:var(--text-muted);opacity:.3;"></i>
+      <h5 style="margin-top:16px;font-weight:700;color:var(--text-muted);">No Cards Yet</h5>
+      <p style="color:var(--text-muted);font-size:.85rem;">Cards are issued by your bank administrator.</p>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="col-12 col-xl-7">
+    {% for card in cards %}
+    <div class="nx-card mb-3 fade-up delay-{{ forloop.counter }}">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h6 style="font-weight:800;margin:0;">{{ card.vendor|title }} {{ card.card_type|title }}</h6>
+        <span class="pill pill-{{ card.status }}">{{ card.status|title }}</span>
+      </div>
+      <div class="row g-3">
+        <div class="col-6">
+          <p style="font-size:.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px;">Card Number</p>
+          <p style="font-weight:600;font-size:.88rem;font-family:monospace;">**** **** **** {{ card.account|slice:"-4:"|default:"0000" }}</p>
+        </div>
+        <div class="col-6">
+          <p style="font-size:.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px;">Expiry Date</p>
+          <p style="font-weight:600;font-size:.88rem;">{{ card.expiry_date|date:"F Y" }}</p>
+        </div>
+        <div class="col-6">
+          <p style="font-size:.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px;">Card Type</p>
+          <p style="font-weight:600;font-size:.88rem;">{{ card.card_type|title }}</p>
+        </div>
+        <div class="col-6">
+          <p style="font-size:.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px;">Network</p>
+          <p style="font-weight:600;font-size:.88rem;">{{ card.vendor|title }}</p>
+        </div>
+      </div>
+      <hr style="border-color:var(--border);margin:16px 0;">
+      <p style="font-size:.78rem;color:var(--text-muted);">
+        <i class="bi bi-info-circle me-1"></i> To freeze, replace, or manage your card, please contact your bank administrator.
+      </p>
+    </div>
+    {% endfor %}
+
+    <!-- Notice card -->
+    <div class="nx-card fade-up delay-3" style="background:linear-gradient(135deg,#1a1a0a,#141408);border-color:rgba(168,255,87,0.15);">
+      <div class="d-flex gap-3 align-items-start">
+        <div style="width:40px;height:40px;background:rgba(168,255,87,.1);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <i class="bi bi-shield-check-fill" style="color:var(--accent);font-size:1.1rem;"></i>
+        </div>
+        <div>
+          <h6 style="font-weight:700;margin-bottom:4px;">Card Security</h6>
+          <p style="font-size:.83rem;color:var(--text-muted);margin:0;">Your cards are protected by advanced fraud detection. Never share your PIN or CVV with anyone — including bank staff.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

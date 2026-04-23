@@ -1,0 +1,55 @@
+{% extends "./base.html" %}
+{% block title %}Add Beneficiary — First Federal Westminster Bank{% endblock %}
+{% block page_title %}Add Beneficiary{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-7 col-xl-6">
+    <div class="nx-card fade-up">
+      <h5 style="font-weight:700;font-size:1.05rem;margin-bottom:4px;">New Beneficiary</h5>
+      <p style="color:var(--ffwb-text-muted);font-size:.82rem;margin-bottom:22px;">Add a recipient for future transfers</p>
+
+      <form method="post">
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="nx-label">Full Name *</label>
+            <input type="text" name="full_name" class="nx-input form-control" placeholder="James Harlow" required>
+          </div>
+          <div class="col-sm-6">
+            <label class="nx-label">Bank Name *</label>
+            <input type="text" name="bank_name" class="nx-input form-control" placeholder="Chase Bank" required>
+          </div>
+          <div class="col-sm-6">
+            <label class="nx-label">Account Number *</label>
+            <input type="text" name="account_number" class="nx-input form-control" placeholder="000123456789" required>
+          </div>
+          <div class="col-sm-6">
+            <label class="nx-label">SWIFT / BIC Code</label>
+            <input type="text" name="swift_code" class="nx-input form-control" placeholder="CHASUS33">
+          </div>
+          <div class="col-sm-6">
+            <label class="nx-label">Routing / Transit Number</label>
+            <input type="text" name="routing_transit_number" class="nx-input form-control" placeholder="9-digit routing number" maxlength="9">
+          </div>
+          <div class="col-12">
+            <label class="nx-label">Bank Address</label>
+            <input type="text" name="bank_address" class="nx-input form-control" placeholder="123 Wall St, New York, NY 10005">
+          </div>
+        </div>
+
+        <hr style="border-color:var(--ffwb-gray-light);margin:22px 0;">
+
+        <div class="d-flex gap-3 flex-wrap">
+          <button type="submit" class="btn-accent" style="padding:11px 26px;">
+            <i class="bi bi-person-plus-fill me-1"></i>Save Beneficiary
+          </button>
+          <a href="{% url 'transfer' %}" class="btn-ghost" style="text-decoration:none;padding:11px 22px;">
+            Cancel
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

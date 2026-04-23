@@ -1,0 +1,199 @@
+{% load static %}
+{% load humanize %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Transactions — FFWB Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Didact+Gothic&family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+     <link rel="icon" type="image/png" sizes="32x32" href="{% static 'images/favicon.png' %}">
+  <link rel="icon" type="image/png" sizes="16x16" href="{% static 'images/favicon.png' %}">
+  
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --ffwb-dark: #1a1714; --ffwb-black: #0f0d0b; --ffwb-brown-dark: #2c1a0e; --ffwb-brown-mid: #7a4a28; --ffwb-brown-light: #b07040; --ffwb-brown-accent: #c8894e; --ffwb-cream: #fdfaf5; --ffwb-gray-light: #e8e2d8; --ffwb-text-muted: #8a7060; --danger: #c0392b; --success: #2e7d52; --sidebar-w: 260px; }
+    html, body { height: 100%; overflow-x: hidden; scrollbar-width: none; -ms-overflow-style: none; font-family: 'Open Sans', sans-serif; background: #f5f1eb; color: var(--ffwb-black); }
+    html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; background: transparent; }
+    .sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: var(--sidebar-w); background: var(--ffwb-dark); display: flex; flex-direction: column; z-index: 300; border-right: 1px solid rgba(200,137,78,0.1); transition: transform .25s ease; }
+    .sidebar-brand { padding: 24px 22px 20px; border-bottom: 1px solid rgba(200,137,78,0.08); }
+    .brand-icon { width: 40px; height: 40px; background: rgba(200,137,78,0.1); border: 1px solid rgba(200,137,78,0.25); border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; margin-bottom: 10px; }
+    .brand-name { font-family: 'Didact Gothic', sans-serif; font-size: .75rem; color: rgba(255,255,255,0.5); letter-spacing: 1.5px; text-transform: uppercase; line-height: 1.5; }
+    .brand-badge { display: inline-block; background: rgba(200,137,78,0.15); border: 1px solid rgba(200,137,78,0.25); color: var(--ffwb-brown-accent); font-size: .55rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 2px 8px; border-radius: 20px; margin-top: 4px; }
+    .sidebar-nav { flex: 1; padding: 16px 0; overflow-y: auto; }
+    .sidebar-nav::-webkit-scrollbar { width: 0; background: transparent; }
+    .sidebar-nav { scrollbar-width: none; -ms-overflow-style: none; }
+    .nav-section-label { font-size: .55rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.8px; color: rgba(255,255,255,0.18); padding: 12px 22px 6px; }
+    .nav-item { display: flex; align-items: center; gap: 11px; padding: 10px 22px; font-size: .78rem; color: rgba(255,255,255,0.45); text-decoration: none; transition: all .18s; border-left: 2px solid transparent; }
+    .nav-item:hover, .nav-item.active { color: #fff; background: rgba(200,137,78,0.07); border-left-color: var(--ffwb-brown-accent); }
+    .nav-item .nav-icon { width: 28px; height: 28px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: .78rem; background: rgba(255,255,255,0.04); flex-shrink: 0; }
+    .nav-item:hover .nav-icon, .nav-item.active .nav-icon { background: rgba(200,137,78,0.15); color: var(--ffwb-brown-accent); }
+    .sidebar-footer { padding: 16px 22px; border-top: 1px solid rgba(200,137,78,0.08); }
+    .admin-user { display: flex; align-items: center; gap: 10px; }
+    .admin-avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, var(--ffwb-brown-dark), var(--ffwb-brown-mid)); display: flex; align-items: center; justify-content: center; font-size: .75rem; color: rgba(255,255,255,0.7); font-family: 'Didact Gothic', sans-serif; flex-shrink: 0; border: 1px solid rgba(200,137,78,0.2); }
+    .admin-info { flex: 1; overflow: hidden; }
+    .admin-name { font-size: .75rem; font-weight: 600; color: rgba(255,255,255,0.7); }
+    .admin-role { font-size: .62rem; color: rgba(255,255,255,0.25); }
+    .logout-btn { background: none; border: none; cursor: pointer; color: rgba(255,255,255,0.3); padding: 4px; }
+    .logout-btn:hover { color: var(--danger); }
+    .main-wrap { margin-left: var(--sidebar-w); min-height: 100vh; display: flex; flex-direction: column; }
+    .topbar { background: #fff; border-bottom: 1px solid var(--ffwb-gray-light); padding: 0 32px; height: 62px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 49; }
+    .topbar-title { font-family: 'Didact Gothic', sans-serif; font-size: 1rem; }
+    .topbar-pill { display: flex; align-items: center; gap: 6px; background: var(--ffwb-cream); border: 1px solid var(--ffwb-gray-light); border-radius: 20px; padding: 5px 12px; font-size: .7rem; color: var(--ffwb-text-muted); }
+    .topbar-pill::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--success); }
+    .content { padding: 28px 32px; flex: 1; }
+    .panel { background: #fff; border: 1px solid var(--ffwb-gray-light); border-radius: 14px; overflow: hidden; }
+    .panel-head { padding: 18px 22px; border-bottom: 1px solid var(--ffwb-gray-light); display: flex; align-items: center; justify-content: space-between; }
+    .panel-eyebrow { font-size: .6rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.8px; color: var(--ffwb-brown-mid); margin-bottom: 2px; }
+    .panel-title { font-family: 'Didact Gothic', sans-serif; font-size: .95rem; }
+    .filter-bar { display: flex; align-items: center; gap: 12px; padding: 14px 22px; border-bottom: 1px solid var(--ffwb-gray-light); flex-wrap: wrap; }
+    .search-wrap { position: relative; width: 260px; }
+    .search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--ffwb-text-muted); pointer-events: none; }
+    .search-inp { width: 100%; padding: 8px 12px 8px 34px; border: 1.5px solid var(--ffwb-gray-light); border-radius: 8px; background: var(--ffwb-cream); font-family: 'Open Sans', sans-serif; font-size: .78rem; color: var(--ffwb-black); outline: none; }
+    .search-inp:focus { border-color: var(--ffwb-brown-accent); }
+    .f-select-sm { padding: 8px 12px; border: 1.5px solid var(--ffwb-gray-light); border-radius: 8px; background: var(--ffwb-cream); font-family: 'Open Sans', sans-serif; font-size: .78rem; outline: none; cursor: pointer; }
+    .admin-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+    .admin-table thead th { padding: 0 16px 10px; font-size: .62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--ffwb-text-muted); border-bottom: 1px solid var(--ffwb-gray-light); text-align: left; }
+    .admin-table tbody td { padding: 12px 16px; font-size: .8rem; border-bottom: 1px solid rgba(232,226,216,0.4); vertical-align: middle; }
+    .admin-table tbody tr:last-child td { border-bottom: none; }
+    .admin-table tbody tr:hover td { background: var(--ffwb-cream); }
+    .pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 20px; font-size: .62rem; font-weight: 700; text-transform: uppercase; }
+    .pill::before { content: ''; width: 5px; height: 5px; border-radius: 50%; }
+    .pill-completed { background: rgba(46,125,82,0.1); color: var(--success); } .pill-completed::before { background: var(--success); }
+    .pill-pending { background: rgba(200,137,78,0.1); color: var(--ffwb-brown-light); } .pill-pending::before { background: var(--ffwb-brown-light); }
+    .pill-failed { background: rgba(192,57,43,0.08); color: var(--danger); } .pill-failed::before { background: var(--danger); }
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-260px) !important; }
+      .sidebar.open { transform: translateX(0) !important; }  .main-wrap { margin-left: 0 !important; } }
+  
+    .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 200; }
+    .sidebar-overlay.open { display: block; }
+    .menu-toggle { display: none; background: none; border: none; cursor: pointer; color: var(--ffwb-brown-mid); font-size: 1.2rem; padding: 4px; }
+    @media (max-width: 768px) { .menu-toggle { display: block; } }
+  
+    /* ══ RESPONSIVE IMPROVEMENTS ══ */
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    @media (max-width: 768px) {
+      .topbar { padding: 0 16px; }
+      .topbar-right .btn { font-size: .72rem; padding: 7px 12px; }
+      table { font-size: .75rem; }
+      .panel { border-radius: 10px; }
+      .content { padding: 14px !important; }
+      .form-grid-2, .form-grid-3 { grid-template-columns: 1fr !important; }
+      .stats-row { grid-template-columns: 1fr 1fr !important; }
+      .confirm-card { margin: 0 12px; }
+    }
+    @media (max-width: 480px) {
+      .stats-row { grid-template-columns: 1fr !important; }
+      .topbar-title { font-size: .88rem; }
+    }
+    /* Table horizontal scroll on mobile */
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+</style>
+</head>
+<body>
+
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <img src="{% static 'images/ffwb_dark.png' %}" alt="FFWB Logo" style="max-width:160px;width:100%;height:auto;display:block;margin-bottom:10px;" />
+    <div class="brand-badge">Admin Panel</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Overview</div>
+    <a class="nav-item" href="{% url 'admin_dashboard' %}"><span class="nav-icon">📊</span> Dashboard</a>
+    <div class="nav-section-label">Accounts</div>
+    <a class="nav-item" href="{% url 'admin_users' %}"><span class="nav-icon">👥</span> All Users</a>
+    <a class="nav-item" href="{% url 'admin_deposits' %}"><span class="nav-icon">💰</span> Deposits</a>
+    <a class="nav-item" href="{% url 'admin_transfers' %}"><span class="nav-icon">↔️</span> Transfers</a>
+    <a class="nav-item active" href="{% url 'admin_transactions' %}"><span class="nav-icon">📋</span> Transactions</a>
+    <div class="nav-section-label">Management</div>
+    <a class="nav-item" href="{% url 'admin_cards' %}"><span class="nav-icon">💳</span> Cards</a>
+
+ </nav>
+  <div class="sidebar-footer">
+    <div class="admin-user">
+      <div class="admin-avatar">{{ request.user.first_name|first|upper }}{{ request.user.last_name|first|upper }}</div>
+      <div class="admin-info"><div class="admin-name">{{ request.user.first_name }} {{ request.user.last_name }}</div><div class="admin-role">Super Administrator</div></div>
+      <a href="{% url 'admin_logout' %}" class="logout-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></a>
+    </div>
+  </div>
+</aside>
+<div class="main-wrap">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+      <span class="topbar-title">All Transactions</span>
+    </div>
+    <div class="topbar-pill">System Online</div>
+  </header>
+  <div class="content">
+    <div class="panel">
+      <div class="panel-head">
+        <div><div class="panel-eyebrow">Activity</div><div class="panel-title">Transaction History — {{ transactions|length }} records</div></div>
+      </div>
+      <div class="filter-bar">
+        <div class="search-wrap">
+          <span class="search-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+          <input class="search-inp" type="text" placeholder="Search transactions…" oninput="filterTable(this.value,'txnTable')"/>
+        </div>
+        <select class="f-select-sm" onchange="filterByCol(this.value,'txnTable',1)">
+          <option value="">All Types</option>
+          <option value="deposit">Deposit</option>
+          <option value="transfer">Transfer</option>
+          <option value="withdrawal">Withdrawal</option>
+        </select>
+        <select class="f-select-sm" onchange="filterByCol(this.value,'txnTable',5)">
+          <option value="">All Status</option>
+          <option value="completed">Completed</option>
+          <option value="pending">Pending</option>
+          <option value="failed">Failed</option>
+        </select>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="admin-table" id="txnTable">
+          <thead><tr><th>User</th><th>Type</th><th>Description</th><th>From → To</th><th>Date</th><th style="text-align:right;">Amount</th><th style="text-align:right;">Status</th></tr></thead>
+          <tbody>
+            {% for txn in transactions %}
+            <tr>
+              <td><a href="{% url 'admin_user_detail' txn.user.pk %}" style="font-weight:600;color:var(--ffwb-black);text-decoration:none;">{{ txn.user.first_name }} {{ txn.user.last_name }}</a></td>
+              <td><span style="font-size:.72rem;text-transform:capitalize;color:var(--ffwb-text-muted);">{% if txn.transaction_type == 'deposit' %}🟢{% elif txn.transaction_type == 'transfer' %}🔵{% else %}🔴{% endif %} {{ txn.transaction_type }}</span></td>
+              <td style="font-size:.75rem;color:var(--ffwb-text-muted);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ txn.description|default:"—"|truncatechars:35 }}</td>
+              <td style="font-size:.72rem;color:var(--ffwb-text-muted);">{{ txn.from_account|default:"—" }} → {{ txn.to_account|default:"—" }}</td>
+              <td style="font-size:.72rem;color:var(--ffwb-text-muted);white-space:nowrap;">{{ txn.transaction_date|date:"M d, Y H:i" }}</td>
+              <td style="text-align:right;"><span style="font-family:'Didact Gothic',sans-serif;font-size:.88rem;{% if txn.transaction_type == 'deposit' %}color:var(--success);{% endif %}">{% if txn.transaction_type == 'deposit' %}+{% else %}-{% endif %}${{ txn.amount|intcomma }}</span></td>
+              <td style="text-align:right;"><span class="pill pill-{{ txn.status }}">{{ txn.status|title }}</span></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7" style="text-align:center;padding:40px;font-size:.82rem;color:var(--ffwb-text-muted);">No transactions found.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+function filterTable(q,id){document.querySelectorAll('#'+id+' tbody tr').forEach(r=>{r.style.display=r.textContent.toLowerCase().includes(q.toLowerCase())?'':'none'});}
+function filterByCol(v,id,col){document.querySelectorAll('#'+id+' tbody tr').forEach(r=>{r.style.display=(!v||r.cells[col]?.textContent.toLowerCase().includes(v))?'':'none'});}
+</script>
+
+<script>
+function toggleSidebar() {
+  var sidebar = document.getElementById('sidebar');
+  var overlay = document.getElementById('sidebarOverlay');
+  var isOpen = sidebar.classList.toggle('open');
+  overlay.classList.toggle('open', isOpen);
+  document.body.style.overflow = isOpen ? 'hidden' : '';
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+</script>
+</body>
+</html>

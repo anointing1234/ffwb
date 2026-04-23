@@ -1,0 +1,178 @@
+{% extends "./base.html" %}
+{% block title %}Transactions — First Federal Westminster Bank{% endblock %}
+{% block page_title %}Transactions{% endblock %}
+{% load humanize %}
+{% block extra_head %}
+<style>
+  /* Card-row fallback for mobile — hide columns progressively */
+  @media(max-width:600px){
+    .hide-xs{display:none!important}
+  }
+  @media(max-width:480px){
+    .hide-sm{display:none!important}
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4 fade-up flex-wrap gap-3">
+  <div>
+    <h2 style="font-size:1.5rem;font-weight:700;margin-bottom:4px;">Transaction History</h2>
+    <p style="color:var(--ffwb-text-muted);font-size:.83rem;margin:0;">All your account activity in one place</p>
+  </div>
+</div>
+
+<!-- Filters -->
+<div class="nx-card mb-4 fade-up delay-1">
+  <form method="get">
+    <div class="row g-3 align-items-end">
+      <div class="col-12 col-sm-6 col-md-3">
+        <label class="nx-label">Transaction Type</label>
+        <select name="type" class="nx-input form-select">
+          <option value="">All Types</option>
+          <option value="deposit"    {% if request.GET.type == 'deposit' %}selected{% endif %}>Deposit</option>
+          <option value="transfer"   {% if request.GET.type == 'transfer' %}selected{% endif %}>Transfer</option>
+          <option value="payment"    {% if request.GET.type == 'payment' %}selected{% endif %}>Payment</option>
+          <option value="withdrawal" {% if request.GET.type == 'withdrawal' %}selected{% endif %}>Withdrawal</option>
+        </select>
+      </div>
+      <div class="col-12 col-sm-6 col-md-3">
+        <label class="nx-label">Status</label>
+        <select name="status" class="nx-input form-select">
+          <option value="">All Status</option>
+          <option value="completed" {% if request.GET.status == 'completed' %}selected{% endif %}>Completed</option>
+          <option value="pending"   {% if request.GET.status == 'pending' %}selected{% endif %}>Pending</option>
+          <option value="failed"    {% if request.GET.status == 'failed' %}selected{% endif %}>Failed</option>
+        </select>
+      </div>
+      <div class="col-12 col-sm-6 col-md-3">
+        <label class="nx-label">From Date</label>
+        <input type="date" name="date_from" value="{{ request.GET.date_from }}" class="nx-input form-control">
+      </div>
+      <div class="col-12 col-sm-6 col-md-3">
+        <label class="nx-label">To Date</label>
+        <input type="date" name="date_to" value="{{ request.GET.date_to }}" class="nx-input form-control">
+      </div>
+      <div class="col-12 d-flex gap-2 flex-wrap">
+        <button type="submit" class="btn-accent" style="padding:10px 22px;">
+          <i class="bi bi-funnel-fill me-1"></i>Filter
+        </button>
+        <a href="{% url 'transactions' %}" class="btn-ghost" style="text-decoration:none;">
+          <i class="bi bi-x-circle me-1"></i>Clear
+        </a>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- Summary Stats -->
+<div class="row g-3 mb-4 fade-up delay-1">
+  <div class="col-6 col-md-3">
+    <div class="nx-card text-center" style="padding:16px 12px;">
+      <p style="font-size:.7rem;color:var(--ffwb-text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Total Txns</p>
+      <p style="font-size:1.35rem;font-weight:700;margin:0;font-family:'Didact Gothic',sans-serif;">{{ transactions.count|default:"0" }}</p>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="nx-card text-center" style="padding:16px 12px;">
+      <p style="font-size:.7rem;color:var(--ffwb-text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Total In</p>
+      <p style="font-size:1.15rem;font-weight:700;color:var(--success);margin:0;font-family:'Didact Gothic',sans-serif;">+${{ total_credits|intcomma|default:"0.00" }}</p>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="nx-card text-center" style="padding:16px 12px;">
+      <p style="font-size:.7rem;color:var(--ffwb-text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Total Out</p>
+      <p style="font-size:1.15rem;font-weight:700;color:var(--danger);margin:0;font-family:'Didact Gothic',sans-serif;">-${{ total_debits|intcomma|default:"0.00" }}</p>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="nx-card text-center" style="padding:16px 12px;">
+      <p style="font-size:.7rem;color:var(--ffwb-text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Pending</p>
+      <p style="font-size:1.35rem;font-weight:700;color:var(--warning);margin:0;font-family:'Didact Gothic',sans-serif;">{{ pending_count }}</p>
+    </div>
+  </div>
+</div>
+
+<!-- Transactions Table -->
+<div class="nx-card fade-up delay-2" style="padding:0;overflow:hidden;">
+  {% if transactions %}
+  <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;">
+    <table class="nx-table" style="min-width:620px;">
+      <thead>
+        <tr>
+          <th>Transaction</th>
+          <th class="hide-xs">Reference</th>
+          <th class="hide-xs">From / To</th>
+          <th>Date</th>
+          <th>Amount</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for txn in transactions %}
+        <tr>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <div class="txn-icon txn-{{ txn.transaction_type }}">
+                <i class="bi bi-{% if txn.transaction_type == 'deposit' %}arrow-down-circle-fill{% elif txn.transaction_type == 'transfer' %}arrow-up-circle-fill{% elif txn.transaction_type == 'payment' %}credit-card-fill{% else %}dash-circle-fill{% endif %}"></i>
+              </div>
+              <div>
+                <p style="margin:0;font-size:.85rem;font-weight:500;line-height:1.2;">{{ txn.description|truncatechars:28|default:"—" }}</p>
+                <p style="margin:0;font-size:.7rem;color:var(--ffwb-text-muted);">{{ txn.transaction_type|title }}</p>
+              </div>
+            </div>
+          </td>
+          <td class="hide-xs" style="color:var(--ffwb-text-muted);font-size:.76rem;font-family:monospace;">{{ txn.reference|truncatechars:12|default:"—" }}</td>
+          <td class="hide-xs" style="font-size:.8rem;">
+            <p style="margin:0;color:var(--ffwb-text-muted);font-size:.72rem;">{{ txn.from_account|default:"—"|truncatechars:14 }}</p>
+            <p style="margin:0;color:var(--ffwb-text-muted);font-size:.72rem;">→ {{ txn.to_account|default:"—"|truncatechars:14 }}</p>
+          </td>
+          <td style="color:var(--ffwb-text-muted);font-size:.78rem;white-space:nowrap;">
+            {{ txn.transaction_date|date:"M d, Y" }}<br>
+            <span style="font-size:.7rem;">{{ txn.transaction_date|date:"g:i A" }}</span>
+          </td>
+          <td style="white-space:nowrap;">
+            <span style="font-weight:700;font-size:.88rem;{% if txn.transaction_type == 'deposit' %}color:var(--success);{% else %}color:var(--ffwb-black);{% endif %}">
+              {% if txn.transaction_type == 'deposit' %}+{% else %}-{% endif %}${{ txn.amount|intcomma }}
+            </span>
+          </td>
+          <td><span class="pill pill-{{ txn.status }}">{{ txn.status|title }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if transactions.has_other_pages %}
+  <div class="d-flex justify-content-center gap-2 p-4 flex-wrap">
+    {% if transactions.has_previous %}
+    <a href="?page={{ transactions.previous_page_number }}{% if request.GET.type %}&type={{ request.GET.type }}{% endif %}" class="btn-ghost" style="text-decoration:none;padding:8px 16px;font-size:.82rem;">
+      <i class="bi bi-chevron-left"></i>
+    </a>
+    {% endif %}
+    {% for num in transactions.paginator.page_range %}
+      {% if num == transactions.number %}
+      <span class="btn-accent" style="padding:8px 14px;font-size:.82rem;">{{ num }}</span>
+      {% elif num > transactions.number|add:'-3' and num < transactions.number|add:'3' %}
+      <a href="?page={{ num }}{% if request.GET.type %}&type={{ request.GET.type }}{% endif %}" class="btn-ghost" style="text-decoration:none;padding:8px 14px;font-size:.82rem;">{{ num }}</a>
+      {% endif %}
+    {% endfor %}
+    {% if transactions.has_next %}
+    <a href="?page={{ transactions.next_page_number }}{% if request.GET.type %}&type={{ request.GET.type }}{% endif %}" class="btn-ghost" style="text-decoration:none;padding:8px 16px;font-size:.82rem;">
+      <i class="bi bi-chevron-right"></i>
+    </a>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% else %}
+  <div class="text-center py-5">
+    <i class="bi bi-inbox" style="font-size:3rem;color:var(--ffwb-text-muted);opacity:.4;"></i>
+    <h5 style="margin-top:16px;font-weight:700;color:var(--ffwb-text-muted);">No transactions found</h5>
+    <p style="font-size:.85rem;color:var(--ffwb-text-muted);">Your transaction history will appear here.</p>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

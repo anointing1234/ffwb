@@ -1,0 +1,289 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}First Federal Westminster Bank{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Didact+Gothic&family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="icon" type="image/png" sizes="32x32" href="{% static 'images/favicon.png' %}">
+  <link rel="icon" type="image/png" sizes="16x16" href="{% static 'images/favicon.png' %}">
+  <style>
+    :root {
+      --ffwb-black:#0f0e0d; --ffwb-dark:#1a1714; --ffwb-dark2:#221f1b; --ffwb-dark3:#2a2520;
+      --ffwb-brown-dark:#4a2e1a; --ffwb-brown-mid:#7a4a28; --ffwb-brown-light:#b07040;
+      --ffwb-brown-accent:#c8894e; --ffwb-cream:#f5f0e8; --ffwb-warm-white:#fdfaf5;
+      --ffwb-gray-light:#e8e2d8; --ffwb-text-muted:#8a7060; --ffwb-text-mid:#a08878;
+      --ffwb-border:rgba(122,74,40,0.18); --ffwb-border-light:rgba(122,74,40,0.1);
+      --danger:#c0392b; --danger-soft:rgba(192,57,43,0.12);
+      --warning:#b07040; --success:#2e7d52; --success-soft:rgba(46,125,82,0.12);
+      --sidebar-w:260px; --topbar-h:62px;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Open Sans',sans-serif;background:var(--ffwb-warm-white);color:var(--ffwb-black);min-height:100vh;overflow-x:hidden}
+    h1,h2,h3,h4,h5,h6{font-family:'Didact Gothic',sans-serif}
+
+    /* SIDEBAR */
+    .sidebar{position:fixed;top:0;left:0;width:var(--sidebar-w);height:100vh;background:var(--ffwb-dark);border-right:1px solid rgba(200,137,78,0.15);display:flex;flex-direction:column;z-index:300;transition:transform .28s cubic-bezier(.4,0,.2,1);overflow:hidden}
+    .sidebar::before{content:'';position:absolute;top:-80px;left:-80px;width:300px;height:300px;background:radial-gradient(circle,rgba(200,137,78,0.07) 0%,transparent 65%);border-radius:50%;pointer-events:none}
+    .sidebar::after{content:'';position:absolute;top:0;right:0;width:1px;height:100%;background:linear-gradient(180deg,transparent 0%,rgba(200,137,78,0.3) 30%,rgba(200,137,78,0.3) 70%,transparent 100%)}
+    .sidebar-brand{padding:22px 20px 18px;border-bottom:1px solid rgba(200,137,78,0.12);position:relative;z-index:1;flex-shrink:0}
+    .sidebar-brand img{height:36px;width:auto;display:block;max-width:160px}
+    .sidebar-brand-sub{font-size:.6rem;color:var(--ffwb-brown-accent);letter-spacing:1.8px;text-transform:uppercase;margin-top:6px;opacity:.7}
+    .sidebar-nav{flex:1;padding:14px 10px;overflow-y:auto;position:relative;z-index:1;scrollbar-width:none;-ms-overflow-style:none}
+    .sidebar-nav::-webkit-scrollbar{display:none}
+    .nav-section-label{font-size:.6rem;font-weight:700;letter-spacing:2px;color:var(--ffwb-brown-accent);text-transform:uppercase;padding:10px 12px 5px;opacity:.6}
+    .sidebar-link{display:flex;align-items:center;gap:10px;padding:10px 13px;border-radius:9px;color:rgba(255,255,255,.75);font-size:.85rem;text-decoration:none;transition:all .2s;margin-bottom:2px;border:1px solid transparent}
+    .sidebar-link i,.sidebar-link .fa{font-size:1rem;width:18px;text-align:center;color:var(--ffwb-brown-accent);opacity:.5;transition:opacity .2s;flex-shrink:0}
+    .sidebar-link:hover{background:rgba(200,137,78,0.07);color:rgba(255,255,255,.9);border-color:rgba(200,137,78,0.1)}
+    .sidebar-link:hover i,.sidebar-link:hover .fa{opacity:.9}
+    .sidebar-link.active{background:rgba(200,137,78,0.12);color:#fff;border-color:rgba(200,137,78,0.25)}
+    .sidebar-link.active i,.sidebar-link.active .fa{opacity:1;color:var(--ffwb-brown-accent)}
+    .sidebar-footer{padding:12px 10px;border-top:1px solid rgba(200,137,78,0.12);position:relative;z-index:1;flex-shrink:0}
+    .sidebar-link.signout{color:rgba(255,60,30,.75)!important}
+    .sidebar-link.signout i{color:#ff3c1e!important;opacity:.8!important}
+    .sidebar-link.signout:hover{background:var(--danger-soft)!important;color:#ff3c1e!important;border-color:rgba(192,57,43,0.2)!important}
+
+    /* SIDEBAR OVERLAY */
+    .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(15,14,13,.6);z-index:299;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+    .sidebar-overlay.active{display:block}
+
+    /* MAIN */
+    .main-wrap{margin-left:var(--sidebar-w);min-height:100vh;display:flex;flex-direction:column;transition:margin-left .28s cubic-bezier(.4,0,.2,1)}
+
+    /* TOPBAR */
+    .topbar{position:sticky;top:0;z-index:100;background:rgba(253,250,245,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--ffwb-gray-light);padding:0 20px;height:var(--topbar-h);display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .topbar-left{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
+    .topbar-title{font-family:'Didact Gothic',sans-serif;font-size:1rem;color:var(--ffwb-black);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .topbar-right{display:flex;align-items:center;gap:10px;flex-shrink:0}
+    .sidebar-toggle{display:none;background:#fff;border:1px solid var(--ffwb-gray-light);border-radius:8px;color:var(--ffwb-black);width:36px;height:36px;align-items:center;justify-content:center;cursor:pointer;font-size:1.15rem;flex-shrink:0;transition:border-color .2s}
+    .sidebar-toggle:hover{border-color:var(--ffwb-brown-mid)}
+    .topbar-notif{position:relative;width:36px;height:36px;background:#fff;border:1px solid var(--ffwb-gray-light);border-radius:9px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ffwb-text-muted);font-size:1rem;transition:all .2s;flex-shrink:0}
+    .topbar-notif:hover{border-color:var(--ffwb-brown-mid);color:var(--ffwb-brown-mid)}
+    .notif-dot{position:absolute;top:7px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--ffwb-brown-accent)}
+    .topbar-user{display:flex;align-items:center;gap:8px;cursor:pointer;padding:5px 10px;border-radius:9px;transition:background .2s}
+    .topbar-user:hover{background:var(--ffwb-cream)}
+    .user-avatar{width:32px;height:32px;border-radius:50%;background:var(--ffwb-brown-mid);display:flex;align-items:center;justify-content:center;font-family:'Didact Gothic',sans-serif;font-size:.78rem;color:#fff;overflow:hidden;border:2px solid rgba(200,137,78,0.3);flex-shrink:0}
+    .user-avatar img{width:100%;height:100%;object-fit:cover}
+    .user-name{font-size:.82rem;font-weight:600;color:var(--ffwb-black);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
+
+    /* PAGE CONTENT */
+    .page-content{flex:1;padding:24px 20px;background:var(--ffwb-warm-white);position:relative}
+    .page-content::before{content:'';position:fixed;inset:0;margin-left:var(--sidebar-w);background-image:linear-gradient(rgba(122,74,40,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(122,74,40,0.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;transition:margin-left .28s cubic-bezier(.4,0,.2,1)}
+    .page-content>*{position:relative;z-index:1}
+
+    /* NX CARD */
+    .nx-card{background:#fff;border:1px solid var(--ffwb-gray-light);border-radius:14px;padding:20px;box-shadow:0 2px 14px rgba(26,23,20,.05);transition:box-shadow .2s,border-color .2s}
+    .nx-card:hover{box-shadow:0 4px 24px rgba(26,23,20,.09);border-color:rgba(200,137,78,0.2)}
+    .nx-card-accent{background:var(--ffwb-dark);border:1px solid rgba(200,137,78,0.2);border-radius:14px;padding:22px;position:relative;overflow:hidden;box-shadow:0 4px 28px rgba(10,9,8,.15)}
+    .nx-card-accent::before{content:'';position:absolute;top:-80px;right:-80px;width:260px;height:260px;background:radial-gradient(circle,rgba(200,137,78,0.1) 0%,transparent 65%);border-radius:50%;pointer-events:none}
+    .nx-card-accent .card-accent-bar{position:absolute;top:0;left:0;width:4px;height:100%;background:linear-gradient(180deg,var(--ffwb-brown-accent) 0%,var(--ffwb-brown-dark) 100%);border-radius:14px 0 0 14px}
+
+    /* TABLE SCROLL WRAPPER */
+    .table-scroll{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+    .table-scroll::-webkit-scrollbar{height:4px}
+    .table-scroll::-webkit-scrollbar-thumb{background:var(--ffwb-gray-light);border-radius:4px}
+
+    /* NX TABLE */
+    .nx-table{width:100%;border-collapse:separate;border-spacing:0;min-width:580px}
+    .nx-table thead th{font-size:.68rem;font-weight:700;color:var(--ffwb-text-muted);text-transform:uppercase;letter-spacing:1px;padding:8px 14px 12px;border-bottom:1px solid var(--ffwb-gray-light);white-space:nowrap}
+    .nx-table tbody td{padding:12px 14px;font-size:.83rem;border-bottom:1px solid rgba(232,226,216,.5);vertical-align:middle}
+    .nx-table tbody tr:last-child td{border-bottom:none}
+    .nx-table tbody tr:hover td{background:var(--ffwb-cream)}
+    .nx-table tbody tr:hover td:first-child{border-radius:8px 0 0 8px}
+    .nx-table tbody tr:hover td:last-child{border-radius:0 8px 8px 0}
+
+    /* EYEBROW */
+    .eyebrow{font-size:.65rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--ffwb-brown-mid);display:block;margin-bottom:4px}
+
+    /* STAT BADGE */
+    .stat-badge{display:inline-flex;align-items:center;gap:4px;font-size:.7rem;font-weight:700;padding:3px 9px;border-radius:20px}
+    .stat-up{background:var(--success-soft);color:#2e7d52}
+    .stat-down{background:var(--danger-soft);color:var(--danger)}
+
+    /* BUTTONS */
+    .btn-accent{background:var(--ffwb-brown-mid);color:#fff;font-family:'Didact Gothic',sans-serif;font-size:.85rem;letter-spacing:.3px;border:none;border-radius:8px;padding:10px 20px;transition:all .2s;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+    .btn-accent:hover{background:var(--ffwb-brown-light);transform:translateY(-1px);box-shadow:0 5px 16px rgba(122,74,40,.22);color:#fff;text-decoration:none}
+    .btn-accent:active{transform:translateY(0)}
+    .btn-ghost{background:transparent;color:var(--ffwb-brown-mid);border:1px solid var(--ffwb-border);border-radius:8px;padding:10px 20px;font-size:.85rem;transition:all .2s;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+    .btn-ghost:hover{border-color:var(--ffwb-brown-mid);background:var(--ffwb-cream);color:var(--ffwb-brown-mid)}
+
+    /* PILLS */
+    .pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
+    .pill::before{content:'';width:5px;height:5px;border-radius:50%;flex-shrink:0}
+    .pill-completed,.pill-active,.pill-approved{background:var(--success-soft);color:var(--success)}
+    .pill-completed::before,.pill-active::before,.pill-approved::before{background:var(--success)}
+    .pill-pending{background:rgba(176,112,64,.12);color:var(--ffwb-brown-light)}
+    .pill-pending::before{background:var(--ffwb-brown-light)}
+    .pill-failed,.pill-declined{background:var(--danger-soft);color:var(--danger)}
+    .pill-failed::before,.pill-declined::before{background:var(--danger)}
+
+    /* TXN ICONS */
+    .txn-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0}
+    .txn-deposit{background:var(--success-soft);color:var(--success)}
+    .txn-transfer{background:rgba(200,137,78,.12);color:var(--ffwb-brown-accent)}
+    .txn-payment{background:var(--danger-soft);color:var(--danger)}
+
+    /* FORMS */
+    .nx-input{background:var(--ffwb-warm-white)!important;border:1px solid var(--ffwb-gray-light)!important;border-radius:8px!important;color:var(--ffwb-black)!important;padding:11px 14px!important;font-size:.87rem!important;font-family:'Open Sans',sans-serif!important;transition:border-color .2s,box-shadow .2s;width:100%}
+    .nx-input:focus{outline:none!important;border-color:var(--ffwb-brown-mid)!important;box-shadow:0 0 0 3px rgba(122,74,40,.1)!important}
+    .nx-input::placeholder{color:#bbb!important}
+    .nx-input option{background:#fff;color:var(--ffwb-black)}
+    .nx-label{font-size:.72rem;font-weight:700;color:var(--ffwb-black);margin-bottom:6px;letter-spacing:.4px;text-transform:uppercase;display:block}
+
+    /* BALANCE */
+    .balance-main{font-family:'Didact Gothic',sans-serif;font-size:2rem;color:#fff;line-height:1.1;position:relative;z-index:1}
+    .balance-sub{font-family:'Didact Gothic',sans-serif;font-size:1.3rem;color:var(--ffwb-black)}
+
+    /* BANK CARD */
+    .bank-card{background:linear-gradient(135deg,var(--ffwb-brown-dark) 0%,var(--ffwb-dark) 55%,#0a0908 100%);border:1px solid rgba(200,137,78,.25);border-radius:16px;padding:24px;position:relative;overflow:hidden;min-height:170px;box-shadow:0 8px 32px rgba(10,9,8,.2)}
+    .bank-card::before{content:'';position:absolute;top:-50px;right:-50px;width:200px;height:200px;background:radial-gradient(circle,rgba(200,137,78,.12) 0%,transparent 65%);border-radius:50%}
+    .bank-card .card-texture{position:absolute;inset:0;background-image:repeating-linear-gradient(110deg,rgba(255,255,255,.012) 0px,rgba(255,255,255,.012) 1px,transparent 1px,transparent 22px);pointer-events:none}
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar{width:4px}
+    ::-webkit-scrollbar-track{background:transparent}
+    ::-webkit-scrollbar-thumb{background:var(--ffwb-gray-light);border-radius:4px}
+
+    /* ANIMATIONS */
+    @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+    .fade-up{animation:fadeUp .4s ease both}
+    .delay-1{animation-delay:.07s}.delay-2{animation-delay:.14s}.delay-3{animation-delay:.21s}.delay-4{animation-delay:.28s}
+
+    /* DJANGO MESSAGES */
+    .django-messages{position:fixed;top:70px;right:16px;z-index:9999;min-width:280px;max-width:calc(100vw - 32px)}
+    .alert-nx{background:#fff;border:1px solid var(--ffwb-gray-light);border-radius:10px;padding:12px 16px;color:var(--ffwb-black);margin-bottom:8px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 16px rgba(26,23,20,.1);animation:fadeUp .3s ease}
+    .alert-nx.success{border-color:rgba(46,125,82,.3)}
+    .alert-nx.error{border-color:rgba(192,57,43,.3)}
+    .alert-nx.warning{border-color:rgba(176,112,64,.3)}
+
+    /* RESPONSIVE */
+    @media(max-width:991px){
+      .sidebar{transform:translateX(-100%)}
+      .sidebar.open{transform:translateX(0)}
+      .main-wrap{margin-left:0}
+      .page-content::before{margin-left:0}
+      .sidebar-toggle{display:flex}
+    }
+    @media(max-width:767px){
+      .page-content{padding:16px 12px}
+      .topbar{padding:0 12px;height:56px}
+      .nx-card{padding:14px 12px}
+      .user-name{display:none}
+    }
+    @media(max-width:480px){
+      .page-content{padding:12px 8px}
+      .topbar{padding:0 10px}
+    }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+{% if messages %}
+<div class="django-messages">
+  {% for message in messages %}
+  <div class="alert-nx {{ message.tags }}">
+    <i class="bi bi-{% if 'success' in message.tags %}check-circle-fill{% elif 'error' in message.tags %}x-circle-fill{% else %}info-circle-fill{% endif %}"
+       style="{% if 'success' in message.tags %}color:var(--success){% elif 'error' in message.tags %}color:var(--danger){% else %}color:var(--ffwb-brown-accent){% endif %};font-size:1rem;flex-shrink:0;"></i>
+    <span style="font-size:.83rem;flex:1;min-width:0;">{{ message }}</span>
+    <button onclick="this.parentElement.remove()" style="background:none;border:none;color:var(--ffwb-text-muted);margin-left:auto;cursor:pointer;font-size:1.1rem;line-height:1;flex-shrink:0;">×</button>
+  </div>
+  {% endfor %}
+</div>
+<script>setTimeout(()=>document.querySelectorAll('.alert-nx').forEach(el=>el.remove()),5000);</script>
+{% endif %}
+
+{% block body %}
+
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    {% load static %}
+    <img src="{% static 'images/ffwb_dark.png' %}" alt="First Federal Westminster Bank">
+    <p class="sidebar-brand-sub">Online Banking</p>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Main</div>
+    <a href="{% url 'dashboard' %}" class="sidebar-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" onclick="closeSidebar()">
+      <i class="bi bi-grid-fill"></i> Dashboard
+    </a>
+    <a href="{% url 'transactions' %}" class="sidebar-link {% if request.resolver_match.url_name == 'transactions' %}active{% endif %}" onclick="closeSidebar()">
+      <i class="bi bi-arrow-left-right"></i> Transactions
+    </a>
+    <a href="{% url 'transfer' %}" class="sidebar-link {% if request.resolver_match.url_name == 'transfer' %}active{% endif %}" onclick="closeSidebar()">
+      <i class="bi bi-send-fill"></i> Transfer
+    </a>
+    <div class="nav-section-label mt-2">Account</div>
+    <a href="{% url 'profile' %}" class="sidebar-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}" onclick="closeSidebar()">
+      <i class="bi bi-person-fill"></i> Profile
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <div style="display:flex;align-items:center;gap:8px;padding:8px 12px 12px;">
+      <span style="background:rgba(255,255,255,.1);color:#fff;font-size:.55rem;font-weight:700;letter-spacing:1.5px;padding:3px 7px;border-radius:3px;">FDIC</span>
+      <span style="font-size:.6rem;color:rgba(255,255,255,.5);line-height:1.4;">Member FDIC<br>Deposits insured</span>
+    </div>
+    <a href="{% url 'logout' %}" class="sidebar-link signout">
+      <i class="bi bi-box-arrow-left"></i> Sign Out
+    </a>
+  </div>
+</aside>
+
+<div class="main-wrap">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="sidebar-toggle" onclick="toggleSidebar()" aria-label="Toggle menu">
+        <i class="bi bi-list"></i>
+      </button>
+      <span class="topbar-title">{% block page_title %}Dashboard{% endblock %}</span>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-notif">
+        <i class="bi bi-bell"></i>
+        <span class="notif-dot"></span>
+      </div>
+      <div class="topbar-user">
+        <div class="user-avatar">
+          {% if user.profile_pic %}
+            <img src="{{ user.profile_pic.url }}" alt="avatar">
+          {% else %}
+            {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+          {% endif %}
+        </div>
+        <span class="user-name">{{ user.first_name }}</span>
+        <i class="bi bi-chevron-down" style="font-size:.6rem;color:var(--ffwb-text-muted);flex-shrink:0;"></i>
+      </div>
+    </div>
+  </header>
+  <main class="page-content">
+    {% block content %}{% endblock %}
+  </main>
+</div>
+
+<script>
+  function toggleSidebar(){
+    const s=document.getElementById('sidebar'),o=document.getElementById('sidebarOverlay');
+    const open=s.classList.toggle('open');
+    o.classList.toggle('active',open);
+    document.body.style.overflow=open?'hidden':'';
+  }
+  function closeSidebar(){
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('sidebarOverlay').classList.remove('active');
+    document.body.style.overflow='';
+  }
+  window.addEventListener('resize',()=>{if(window.innerWidth>991)closeSidebar();});
+</script>
+
+{% endblock %}
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

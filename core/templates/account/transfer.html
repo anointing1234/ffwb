@@ -1,0 +1,236 @@
+{% extends "./base.html" %}
+{% block title %}Transfer — First Federal Westminster Bank{% endblock %}
+{% block page_title %}Transfer Funds{% endblock %}
+{% load humanize %}
+{% block extra_head %}
+<style>
+  .bene-avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,rgba(200,137,78,.15),rgba(200,137,78,.05));display:flex;align-items:center;justify-content:center;font-family:'Didact Gothic',sans-serif;font-weight:700;color:var(--ffwb-brown-accent);font-size:.85rem;flex-shrink:0}
+  .bene-card{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--ffwb-cream);border:1px solid var(--ffwb-gray-light);border-radius:10px;cursor:pointer;transition:border-color .2s}
+  .bene-card:hover{border-color:var(--ffwb-brown-mid)}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+
+  <!-- Transfer Form -->
+  <div class="col-12 col-xl-7">
+    <div class="nx-card fade-up">
+      <h5 style="font-weight:700;font-size:1.05rem;margin-bottom:4px;">Send Money</h5>
+      <p style="font-size:.82rem;color:var(--ffwb-text-muted);margin-bottom:22px;">Transfer funds to any beneficiary securely</p>
+
+      <form method="post" id="transferForm">
+        {% csrf_token %}
+
+        <div class="mb-4">
+          <label class="nx-label">From Account</label>
+          <select name="balance" class="nx-input form-select" id="fromAccount" onchange="updateBalance()">
+            <option value="Checking_Account">Checking Account — ${{ balance.checking_balance|intcomma }}</option>
+            <option value="GBP_Account">GBP Account — £{{ balance.gbp|intcomma }}</option>
+            <option value="EUR_Account">EUR Account — €{{ balance.eur|intcomma }}</option>
+          </select>
+        </div>
+
+        <div id="balanceBanner" style="background:var(--ffwb-cream);border:1px solid var(--ffwb-gray-light);border-radius:10px;padding:12px 16px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <i class="bi bi-wallet2" style="color:var(--ffwb-brown-accent);"></i>
+            <span style="font-size:.82rem;color:var(--ffwb-text-muted);">Available Balance</span>
+          </div>
+          <span id="availableBalance" style="font-weight:700;font-size:.95rem;color:var(--ffwb-brown-mid);">
+            ${{ balance.checking_balance|intcomma }}
+          </span>
+        </div>
+
+        <div class="mb-4">
+          <label class="nx-label">Select Beneficiary</label>
+          <select name="beneficiary" class="nx-input form-select" id="beneficiarySelect" onchange="fillBeneficiary()">
+            <option value="">— Choose a saved beneficiary —</option>
+            {% for b in beneficiaries %}
+            <option value="{{ b.id }}" data-name="{{ b.full_name }}" data-bank="{{ b.bank_name }}" data-acc="{{ b.account_number }}" data-swift="{{ b.swift_code|default:'' }}">
+              {{ b.full_name }} · {{ b.bank_name }}
+            </option>
+            {% endfor %}
+          </select>
+          {% if form.beneficiary.errors %}<div style="color:var(--danger);font-size:.78rem;margin-top:4px;">{{ form.beneficiary.errors.0 }}</div>{% endif %}
+        </div>
+
+        <div id="beneficiaryPreview" style="display:none;background:var(--ffwb-cream);border:1px solid var(--ffwb-gray-light);border-radius:12px;padding:16px;margin-bottom:20px;">
+          <div class="row g-2">
+            <div class="col-6">
+              <p style="font-size:.7rem;color:var(--ffwb-text-muted);margin-bottom:2px;text-transform:uppercase;letter-spacing:.5px;">Beneficiary</p>
+              <p id="prev-name" style="font-size:.88rem;font-weight:600;margin:0;"></p>
+            </div>
+            <div class="col-6">
+              <p style="font-size:.7rem;color:var(--ffwb-text-muted);margin-bottom:2px;text-transform:uppercase;letter-spacing:.5px;">Bank</p>
+              <p id="prev-bank" style="font-size:.88rem;font-weight:600;margin:0;"></p>
+            </div>
+            <div class="col-6">
+              <p style="font-size:.7rem;color:var(--ffwb-text-muted);margin-bottom:2px;text-transform:uppercase;letter-spacing:.5px;">Account No.</p>
+              <p id="prev-acc" style="font-size:.88rem;font-weight:600;margin:0;font-family:monospace;"></p>
+            </div>
+            <div class="col-6">
+              <p style="font-size:.7rem;color:var(--ffwb-text-muted);margin-bottom:2px;text-transform:uppercase;letter-spacing:.5px;">SWIFT</p>
+              <p id="prev-swift" style="font-size:.88rem;font-weight:600;margin:0;"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label class="nx-label">Amount</label>
+          <div style="position:relative;">
+            <span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--ffwb-text-muted);font-weight:600;font-size:.95rem;">$</span>
+            <input type="number" name="amount" id="amountInput" class="nx-input form-control" placeholder="0.00" step="0.01" min="1" style="padding-left:30px!important;" oninput="calcFee()">
+          </div>
+          {% if form.amount.errors %}<div style="color:var(--danger);font-size:.78rem;margin-top:4px;">{{ form.amount.errors.0 }}</div>{% endif %}
+        </div>
+
+        <div id="feeBreakdown" style="display:none;background:var(--ffwb-cream);border:1px solid var(--ffwb-gray-light);border-radius:10px;padding:14px 16px;margin-bottom:20px;">
+          <div class="d-flex justify-content-between mb-2" style="font-size:.83rem;">
+            <span style="color:var(--ffwb-text-muted);">Transfer Amount</span>
+            <span id="fb-amount">$0.00</span>
+          </div>
+          <div class="d-flex justify-content-between mb-2" style="font-size:.83rem;">
+            <span style="color:var(--ffwb-text-muted);">Processing Fee (1%)</span>
+            <span id="fb-fee" style="color:var(--warning);">$0.00</span>
+          </div>
+          <hr style="border-color:var(--ffwb-gray-light);margin:8px 0;">
+          <div class="d-flex justify-content-between" style="font-size:.9rem;font-weight:700;">
+            <span>Total Deducted</span>
+            <span id="fb-total" style="color:var(--ffwb-brown-mid);">$0.00</span>
+          </div>
+        </div>
+
+        <div class="mb-3">
+  <label class="nx-label">Transfer Type</label>
+  <select name="transfer_type" class="nx-input form-control">
+    <option value="local">Local Transfer</option>
+    <option value="wire">Wire Transfer (International)</option>
+    <option value="internal">Internal Transfer</option>
+  </select>
+</div>
+
+        <div class="mb-4">
+          <label class="nx-label">Reason / Description</label>
+          <textarea name="reason" class="nx-input form-control" rows="2" placeholder="e.g. Invoice payment, Rent, Gift..."></textarea>
+        </div>
+
+        <div class="mb-4">
+          <label class="nx-label">Transaction PIN</label>
+          <input type="password" name="transaction_pin" class="nx-input form-control" placeholder="Enter your 4-digit PIN" maxlength="4" inputmode="numeric">
+          <p style="font-size:.74rem;color:var(--ffwb-text-muted);margin-top:5px;">
+            <i class="bi bi-shield-lock me-1"></i> Your PIN is required to authorise this transfer.
+          </p>
+          {% if form.transaction_pin.errors %}<div style="color:var(--danger);font-size:.78rem;margin-top:4px;">{{ form.transaction_pin.errors.0 }}</div>{% endif %}
+        </div>
+
+        <button type="submit" class="btn-accent w-100" style="padding:13px;font-size:.93rem;border-radius:10px;justify-content:center;">
+          <i class="bi bi-send-fill me-2"></i>Confirm Transfer
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Sidebar: Beneficiaries + Recent Transfers -->
+  <div class="col-12 col-xl-5">
+
+    <div class="nx-card mb-3 fade-up delay-1">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 style="font-weight:700;margin:0;font-size:.95rem;">Saved Beneficiaries</h6>
+        <a href="{% url 'add_beneficiary' %}" style="font-size:.8rem;color:var(--ffwb-brown-mid);text-decoration:none;font-weight:600;display:flex;align-items:center;gap:4px;">
+          <i class="bi bi-plus-circle"></i> Add New
+        </a>
+      </div>
+      {% if beneficiaries %}
+      <div class="d-flex flex-column gap-2">
+        {% for b in beneficiaries %}
+        <div class="bene-card" onclick="selectBeneficiary('{{ b.id }}')">
+          <div class="bene-avatar">{{ b.full_name|first|upper }}</div>
+          <div style="flex:1;min-width:0;">
+            <p style="margin:0;font-size:.85rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ b.full_name }}</p>
+            <p style="margin:0;font-size:.74rem;color:var(--ffwb-text-muted);">{{ b.bank_name }} · ****{{ b.account_number|slice:"-4:" }}</p>
+          </div>
+          <i class="bi bi-chevron-right" style="color:var(--ffwb-text-muted);font-size:.8rem;flex-shrink:0;"></i>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="text-center py-3">
+        <i class="bi bi-people" style="font-size:2rem;color:var(--ffwb-text-muted);opacity:.4;"></i>
+        <p style="color:var(--ffwb-text-muted);font-size:.83rem;margin-top:8px;">No saved beneficiaries.<br>
+          <a href="{% url 'add_beneficiary' %}" style="color:var(--ffwb-brown-mid);">Add one now →</a>
+        </p>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="nx-card fade-up delay-2">
+      <h6 style="font-weight:700;margin-bottom:14px;font-size:.95rem;">Recent Transfers</h6>
+      {% if recent_transfers %}
+      <div class="d-flex flex-column gap-2">
+        {% for t in recent_transfers %}
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--ffwb-cream);border:1px solid var(--ffwb-gray-light);border-radius:10px;gap:10px;">
+          <div class="d-flex align-items-center gap-3" style="min-width:0;">
+            <div class="txn-icon txn-transfer" style="flex-shrink:0;"><i class="bi bi-arrow-up-right"></i></div>
+            <div style="min-width:0;">
+              <p style="margin:0;font-size:.85rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ t.beneficiary.full_name|default:"Unknown" }}</p>
+              <p style="margin:0;font-size:.72rem;color:var(--ffwb-text-muted);">{{ t.date|date:"M d, Y" }}</p>
+            </div>
+          </div>
+          <div class="text-end" style="flex-shrink:0;">
+            <p style="margin:0;font-weight:700;font-size:.88rem;white-space:nowrap;">-${{ t.amount|intcomma }}</p>
+            <span class="pill pill-{{ t.status }}" style="font-size:.62rem;">{{ t.status|title }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p style="color:var(--ffwb-text-muted);font-size:.83rem;text-align:center;padding:16px 0;">No recent transfers.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const balances = {
+  'Checking_Account': { symbol:'$', val: {{ balance.checking_balance }} },
+  'GBP_Account':      { symbol:'£', val: {{ balance.gbp }} },
+  'EUR_Account':      { symbol:'€', val: {{ balance.eur }} },
+};
+function updateBalance() {
+  const sel = document.getElementById('fromAccount').value;
+  const b = balances[sel];
+  document.getElementById('availableBalance').textContent = b.symbol + b.val.toFixed(2);
+  calcFee();
+}
+function fillBeneficiary() {
+  const sel = document.getElementById('beneficiarySelect');
+  const opt = sel.options[sel.selectedIndex];
+  const preview = document.getElementById('beneficiaryPreview');
+  if (!sel.value) { preview.style.display='none'; return; }
+  document.getElementById('prev-name').textContent  = opt.dataset.name;
+  document.getElementById('prev-bank').textContent  = opt.dataset.bank;
+  document.getElementById('prev-acc').textContent   = '****' + opt.dataset.acc.slice(-4);
+  document.getElementById('prev-swift').textContent = opt.dataset.swift || '—';
+  preview.style.display = 'block';
+}
+function selectBeneficiary(id) {
+  const sel = document.getElementById('beneficiarySelect');
+  sel.value = id;
+  fillBeneficiary();
+  sel.scrollIntoView({ behavior:'smooth', block:'center' });
+}
+function calcFee() {
+  const amount = parseFloat(document.getElementById('amountInput').value) || 0;
+  const fb = document.getElementById('feeBreakdown');
+  if (amount <= 0) { fb.style.display='none'; return; }
+  const fee = amount * 0.01;
+  const total = amount + fee;
+  document.getElementById('fb-amount').textContent = '$' + amount.toFixed(2);
+  document.getElementById('fb-fee').textContent   = '$' + fee.toFixed(2);
+  document.getElementById('fb-total').textContent = '$' + total.toFixed(2);
+  fb.style.display = 'block';
+}
+</script>
+{% endblock %}

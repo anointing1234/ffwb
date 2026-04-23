@@ -1,0 +1,255 @@
+{% load static %}
+{% load humanize %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transfer Receipt — First Federal Westminster Bank</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Didact+Gothic&family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="{% static 'images/favicon.png' %}">
+  <style>
+    :root {
+      --ffwb-black: #0f0e0d; --ffwb-dark: #1a1714; --ffwb-brown-dark: #2c1a0e;
+      --ffwb-brown-mid: #7a4a28; --ffwb-brown-light: #b07040; --ffwb-brown-accent: #c8894e;
+      --ffwb-cream: #f5f0e8; --ffwb-warm-white: #fdfaf5; --ffwb-gray-light: #e8e2d8;
+      --ffwb-text-muted: #8a7060; --success: #2e7d52;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Open Sans', sans-serif; background: var(--ffwb-warm-white);
+      color: var(--ffwb-black); min-height: 100vh; display: flex;
+      align-items: center; justify-content: center; padding: 24px;
+      background-image: linear-gradient(rgba(122,74,40,.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(122,74,40,.03) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+    h1, h2, h3 { font-family: 'Didact Gothic', sans-serif; }
+    .receipt-wrap {
+      width: 100%; max-width: 480px;
+      background: #fff; border: 1px solid var(--ffwb-gray-light);
+      border-radius: 18px; overflow: hidden;
+      box-shadow: 0 8px 32px rgba(26,23,20,.10);
+      animation: fadeUp .4s ease;
+    }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Header */
+    .receipt-header {
+      background: linear-gradient(135deg, var(--ffwb-brown-dark), var(--ffwb-brown-mid));
+      padding: 28px 28px 24px; text-align: center;
+    }
+    .receipt-header img { height: 38px; width: auto; display: block; margin: 0 auto 14px; }
+    .receipt-header h2 { color: #fff; font-size: 1.2rem; font-weight: 400; margin-bottom: 6px; }
+    .receipt-status-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(46,125,82,0.18); border: 1px solid rgba(46,125,82,0.35);
+      color: #6fcf97; font-size: .72rem; font-weight: 700;
+      letter-spacing: .8px; text-transform: uppercase;
+      padding: 4px 14px; border-radius: 20px; margin-bottom: 10px;
+    }
+    .receipt-status-badge::before {
+      content: ''; width: 6px; height: 6px; border-radius: 50%; background: #6fcf97;
+    }
+    .receipt-type-note {
+      font-size: .75rem; color: rgba(255,255,255,0.6); line-height: 1.6; margin-top: 6px;
+    }
+    .receipt-amount-block { margin-top: 14px; }
+    .receipt-amount {
+      font-family: 'Didact Gothic', sans-serif; font-size: 2.4rem;
+      color: #fff; letter-spacing: 1px;
+    }
+    .receipt-amount span { font-size: 1.2rem; opacity: .7; margin-right: 4px; }
+    .receipt-ref {
+      font-size: .68rem; color: rgba(255,255,255,0.45);
+      letter-spacing: 1.2px; margin-top: 4px; font-family: monospace;
+    }
+
+    /* Body */
+    .receipt-body { padding: 24px 28px; }
+    .receipt-section { margin-bottom: 20px; }
+    .receipt-section-title {
+      font-size: .6rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 1.6px; color: var(--ffwb-brown-accent);
+      margin-bottom: 10px; padding-bottom: 6px;
+      border-bottom: 1px solid var(--ffwb-gray-light);
+    }
+    .receipt-row {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: 10px; margin-bottom: 8px;
+    }
+    .receipt-row:last-child { margin-bottom: 0; }
+    .receipt-label { font-size: .74rem; color: var(--ffwb-text-muted); flex-shrink: 0; }
+    .receipt-value { font-size: .8rem; font-weight: 600; color: var(--ffwb-black); text-align: right; }
+    .receipt-value.mono { font-family: monospace; letter-spacing: .5px; font-size: .76rem; }
+
+    /* Divider */
+    .receipt-divider {
+      border: none; border-top: 1px dashed var(--ffwb-gray-light); margin: 4px 0 20px;
+    }
+
+    /* Footer */
+    .receipt-footer {
+      background: var(--ffwb-cream); border-top: 1px solid var(--ffwb-gray-light);
+      padding: 16px 28px; display: flex; align-items: center;
+      justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .receipt-footer-note { font-size: .65rem; color: var(--ffwb-text-muted); }
+    .btn-group { display: flex; gap: 8px; }
+    .btn-outline {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 16px; border-radius: 8px; font-size: .78rem;
+      border: 1px solid var(--ffwb-gray-light); background: #fff;
+      color: var(--ffwb-brown-mid); text-decoration: none; cursor: pointer;
+      font-family: 'Open Sans', sans-serif; transition: all .2s;
+    }
+    .btn-outline:hover { border-color: var(--ffwb-brown-mid); background: var(--ffwb-warm-white); }
+    .btn-solid {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 16px; border-radius: 8px; font-size: .78rem;
+      border: none; background: var(--ffwb-brown-mid); color: #fff;
+      cursor: pointer; font-family: 'Open Sans', sans-serif; transition: all .2s;
+    }
+    .btn-solid:hover { background: var(--ffwb-brown-light); }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .receipt-wrap { box-shadow: none; border: none; max-width: 100%; border-radius: 0; }
+      .receipt-footer .btn-group { display: none; }
+    }
+    @media (max-width: 480px) {
+      .receipt-body { padding: 20px 18px; }
+      .receipt-header { padding: 22px 18px 18px; }
+      .receipt-footer { padding: 14px 18px; }
+      .receipt-amount { font-size: 2rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="receipt-wrap" id="receiptDoc">
+
+  <!-- Header -->
+  <div class="receipt-header">
+    <img src="{% static 'images/ffwb_dark.png' %}" alt="First Federal Westminster Bank">
+    <div class="receipt-status-badge">Completed</div>
+    <h2>Transfer Receipt</h2>
+    <p class="receipt-type-note">
+      {% if transfer.region == 'wire' %}
+        Wire Transfer — International transfers typically take 2–3 business days.
+      {% elif transfer.region == 'local' %}
+        Local Transfer — Processed within the same business day.
+      {% elif transfer.region == 'internal' %}
+        Internal Transfer — Processed instantly.
+      {% else %}
+        Your transfer has been processed successfully.
+      {% endif %}
+    </p>
+    <div class="receipt-amount-block">
+      <div class="receipt-amount"><span>$</span>{{ transfer.amount|intcomma }}</div>
+      <div class="receipt-ref">Ref: {{ transfer.reference }}</div>
+    </div>
+  </div>
+
+  <!-- Body -->
+  <div class="receipt-body">
+
+    <!-- Sender -->
+    <div class="receipt-section">
+      <div class="receipt-section-title">Sender Details</div>
+      <div class="receipt-row">
+        <span class="receipt-label">Full Name</span>
+        <span class="receipt-value">{{ user.first_name }} {{ user.last_name }}</span>
+      </div>
+      <div class="receipt-row">
+        <span class="receipt-label">Account Number</span>
+        <span class="receipt-value mono">{{ user.account_number }}</span>
+      </div>
+      <div class="receipt-row">
+        <span class="receipt-label">Account Type</span>
+        <span class="receipt-value">{{ transfer.balance|title }}</span>
+      </div>
+    </div>
+
+    <hr class="receipt-divider">
+
+    <!-- Beneficiary -->
+    <div class="receipt-section">
+      <div class="receipt-section-title">Beneficiary Details</div>
+      <div class="receipt-row">
+        <span class="receipt-label">Full Name</span>
+        <span class="receipt-value">{{ beneficiary.full_name }}</span>
+      </div>
+      <div class="receipt-row">
+        <span class="receipt-label">Account Number</span>
+        <span class="receipt-value mono">{{ beneficiary.account_number }}</span>
+      </div>
+      <div class="receipt-row">
+        <span class="receipt-label">Bank</span>
+        <span class="receipt-value">{{ beneficiary.bank_name }}</span>
+      </div>
+      {% if beneficiary.bank_address %}
+      <div class="receipt-row">
+        <span class="receipt-label">Bank Address</span>
+        <span class="receipt-value">{{ beneficiary.bank_address }}</span>
+      </div>
+      {% endif %}
+    </div>
+
+    <hr class="receipt-divider">
+
+    <!-- Transaction Summary -->
+    <div class="receipt-section" style="margin-bottom:0;">
+      <div class="receipt-section-title">Transaction Summary</div>
+      <div class="receipt-row">
+        <span class="receipt-label">Transfer Type</span>
+        <span class="receipt-value">
+          {% if transfer.region == 'wire' %}Wire Transfer
+          {% elif transfer.region == 'local' %}Local Transfer
+          {% elif transfer.region == 'internal' %}Internal Transfer
+          {% else %}{{ transfer.region|title }}{% endif %}
+        </span>
+      </div>
+      <div class="receipt-row">
+        <span class="receipt-label">Amount</span>
+        <span class="receipt-value">${{ transfer.amount|floatformat:2 }}</span>
+      </div>
+      <div class="receipt-row">
+        <span class="receipt-label">Reference</span>
+        <span class="receipt-value mono">{{ transfer.reference }}</span>
+      </div>
+      <div class="receipt-row">
+        <span class="receipt-label">Date & Time</span>
+        <span class="receipt-value">{{ transfer.date|date:"F j, Y · H:i" }}</span>
+      </div>
+      <div class="receipt-row">
+        <span class="receipt-label">Status</span>
+        <span class="receipt-value" style="color:var(--success);">&#10003; Completed</span>
+      </div>
+      {% if transfer.reason %}
+      <div class="receipt-row">
+        <span class="receipt-label">Narration</span>
+        <span class="receipt-value">{{ transfer.reason }}</span>
+      </div>
+      {% endif %}
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <div class="receipt-footer">
+    <div>
+      <p class="receipt-footer-note">First Federal Westminster Bank</p>
+      <p class="receipt-footer-note" style="margin-top:2px;">
+        <strong>FDIC</strong> Insured · Deposits up to $250,000
+      </p>
+    </div>
+    <div class="btn-group">
+      <a href="{% url 'transfer' %}" class="btn-outline">&#8592; Back</a>
+      <button onclick="window.print()" class="btn-solid">&#128424; Print</button>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,307 @@
+{% extends "./base.html" %}
+{% block title %}Profile — First Federal Westminster Bank{% endblock %}
+{% block page_title %}Profile{% endblock %}
+
+{% block extra_head %}
+<style>
+  /* Profile-specific styles */
+  .profile-avatar-wrap {
+    position: relative;
+    display: inline-block;
+    margin-bottom: 16px;
+    cursor: pointer;
+  }
+  .profile-avatar-img {
+    width: 96px; height: 96px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--ffwb-brown-dark), var(--ffwb-brown-mid));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Didact Gothic', sans-serif; font-size: 2.2rem;
+    color: #fff; margin: 0 auto;
+    overflow: hidden;
+    border: 3px solid rgba(200,137,78,0.35);
+    transition: opacity .2s;
+  }
+  .profile-avatar-img img { width: 100%; height: 100%; object-fit: cover; }
+  .profile-avatar-overlay {
+    position: absolute; inset: 0; border-radius: 50%;
+    background: rgba(26,23,20,0.55);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; transition: opacity .2s; cursor: pointer;
+  }
+  .profile-avatar-wrap:hover .profile-avatar-overlay { opacity: 1; }
+  .profile-avatar-wrap:hover .profile-avatar-img { opacity: .85; }
+
+  .info-tile {
+    background: var(--ffwb-cream);
+    border: 1px solid var(--ffwb-gray-light);
+    border-radius: 10px; padding: 12px 14px;
+  }
+  .info-tile-label { font-size: .68rem; color: var(--ffwb-text-muted); text-transform: uppercase; letter-spacing: .6px; margin-bottom: 3px; }
+  .info-tile-value { font-weight: 700; margin: 0; font-size: .9rem; color: var(--ffwb-black); }
+
+  .code-badge {
+    font-family: monospace; font-weight: 700; font-size: .85rem;
+    color: var(--ffwb-brown-accent); background: rgba(200,137,78,0.08);
+    border: 1px solid rgba(200,137,78,0.2); padding: 2px 10px; border-radius: 6px;
+    letter-spacing: 1px;
+  }
+
+  /* Photo upload area in edit form */
+  .photo-upload-row {
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  }
+  .photo-upload-preview {
+    width: 58px; height: 58px; border-radius: 50%;
+    background: var(--ffwb-cream);
+    border: 2px dashed var(--ffwb-gray-light);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--ffwb-text-muted); font-size: 1.4rem;
+    overflow: hidden; flex-shrink: 0; cursor: pointer;
+    transition: border-color .2s;
+  }
+  .photo-upload-preview:hover { border-color: var(--ffwb-brown-accent); }
+  .photo-upload-preview img { width: 100%; height: 100%; object-fit: cover; }
+  .photo-upload-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 16px; border-radius: 8px; font-size: .82rem;
+    background: var(--ffwb-cream); border: 1px solid var(--ffwb-gray-light);
+    color: var(--ffwb-brown-mid); cursor: pointer; transition: all .2s;
+    font-family: 'Open Sans', sans-serif;
+  }
+  .photo-upload-btn:hover { border-color: var(--ffwb-brown-mid); background: #fff; }
+
+  @media (max-width: 575px) {
+    .photo-upload-row { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+
+  <!-- ── LEFT: Profile card + Security codes ── -->
+  <div class="col-12 col-xl-4">
+
+    <!-- Profile card -->
+    <div class="nx-card text-center fade-up">
+
+      <!-- Clickable avatar -->
+      <form method="post" enctype="multipart/form-data" id="avatarQuickForm" style="display:inline;">
+        {% csrf_token %}
+        <input type="hidden" name="form_type" value="profile">
+        <!-- Hidden fields to preserve other values when just uploading pic -->
+        <input type="hidden" name="first_name" value="{{ user.first_name }}">
+        <input type="hidden" name="last_name" value="{{ user.last_name }}">
+        <input type="hidden" name="phone_number" value="{{ user.phone_number }}">
+        <input type="hidden" name="country" value="{{ user.country }}">
+        <input type="hidden" name="city" value="{{ user.city }}">
+
+        <div class="profile-avatar-wrap" onclick="document.getElementById('quickPicInput').click()" title="Click to change photo">
+          <div class="profile-avatar-img" id="profileAvatarDisplay">
+            {% if user.profile_pic %}
+              <img src="{{ user.profile_pic.url }}" id="avatarImg" alt="{{ user.first_name }}">
+            {% else %}
+              <span id="avatarInitials">{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}</span>
+            {% endif %}
+          </div>
+          <div class="profile-avatar-overlay">
+            <i class="bi bi-camera-fill" style="color:#fff;font-size:1.4rem;"></i>
+          </div>
+        </div>
+        <input type="file" id="quickPicInput" name="profile_pic" accept="image/*" style="display:none;" onchange="previewAndSubmit(this)">
+      </form>
+
+      <div style="display:flex;justify-content:center;margin-bottom:12px;">
+  <span class="pill pill-{{ user.status }}" style="font-size:.68rem;">{{ user.status|title }}</span>
+</div>
+      <h4 style="font-weight:700;margin-bottom:3px;font-size:1.1rem;">{{ user.first_name }} {{ user.last_name }}</h4>
+      <p style="color:var(--ffwb-text-muted);font-size:.83rem;margin-bottom:0;word-break:break-all;">{{ user.email }}</p>
+      <p style="font-size:.7rem;color:var(--ffwb-text-muted);margin-top:4px;">Click your photo to change it</p>
+
+      <hr style="border-color:var(--ffwb-gray-light);margin:18px 0;">
+
+      <div class="row g-2 text-start">
+        <div class="col-6">
+          <div class="info-tile">
+            <p class="info-tile-label">Account No.</p>
+            <p class="info-tile-value" style="font-size:.82rem;">#{{ user.account_number }}</p>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="info-tile">
+            <p class="info-tile-label">Account Type</p>
+            <p class="info-tile-value" style="font-size:.82rem;">{{ user.account_type|title }}</p>
+          </div>
+        </div>
+        <div class="col-12">
+          <div class="info-tile">
+            <p class="info-tile-label">Member Since</p>
+            <p class="info-tile-value">{{ user.date_joined|date:"F j, Y" }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Security codes -->
+    <div class="nx-card mt-3 fade-up delay-2">
+      <h6 style="font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px;">
+        <i class="bi bi-shield-lock-fill" style="color:var(--ffwb-brown-accent);"></i> Security Codes
+      </h6>
+      <p style="font-size:.76rem;color:var(--ffwb-text-muted);margin-bottom:14px;line-height:1.5;">Assigned by the bank. Do not share these with anyone.</p>
+      <div class="d-flex flex-column gap-2">
+  {% for label, code in security_codes %}
+  <div style="display:flex;justify-content:space-between;align-items:center;background:var(--ffwb-cream);border:1px solid var(--ffwb-gray-light);border-radius:8px;padding:10px 14px;flex-wrap:wrap;gap:6px;">
+    <span style="font-size:.8rem;color:var(--ffwb-text-muted);">{{ label }}</span>
+    <span class="code-badge">{{ code }}</span>
+  </div>
+  {% endfor %}
+
+  <!-- Transaction PIN -->
+  <div style="display:flex;justify-content:space-between;align-items:center;background:var(--ffwb-cream);border:1px solid var(--ffwb-gray-light);border-radius:8px;padding:10px 14px;flex-wrap:wrap;gap:6px;">
+    <span style="font-size:.8rem;color:var(--ffwb-text-muted);">Transaction PIN</span>
+    <span class="code-badge">{{ user.raw_transaction_pin }}</span>
+  </div>
+</div>
+    </div>
+  </div>
+
+  <!-- ── RIGHT: Edit form + PIN change ── -->
+  <div class="col-12 col-xl-8">
+
+    <!-- Edit profile form -->
+    <div class="nx-card fade-up delay-1">
+      <h5 style="font-weight:700;font-size:1.05rem;margin-bottom:4px;">Edit Profile</h5>
+      <p style="color:var(--ffwb-text-muted);font-size:.82rem;margin-bottom:22px;">Update your personal details below</p>
+
+      <form method="post" enctype="multipart/form-data" id="editProfileForm">
+        {% csrf_token %}
+        <input type="hidden" name="form_type" value="profile">
+
+        <!-- Profile picture upload -->
+        <div class="mb-4">
+          <label class="nx-label">Profile Picture</label>
+          <div class="photo-upload-row">
+            <div class="photo-upload-preview" id="formAvatarPreview" onclick="document.getElementById('formPicInput').click()">
+              {% if user.profile_pic %}
+                <img src="{{ user.profile_pic.url }}" id="formAvatarImg" alt="preview">
+              {% else %}
+                <i class="bi bi-camera" id="formCameraIcon"></i>
+              {% endif %}
+            </div>
+            <div>
+              <button type="button" class="photo-upload-btn" onclick="document.getElementById('formPicInput').click()">
+                <i class="bi bi-upload"></i> Choose Photo
+              </button>
+              <input type="file" id="formPicInput" name="profile_pic" accept="image/*" style="display:none;" onchange="previewFormPic(this)">
+              <p style="font-size:.7rem;color:var(--ffwb-text-muted);margin-top:6px;margin-bottom:0;">JPG, PNG or WEBP · Max 5MB</p>
+              <p id="formFileName" style="font-size:.72rem;color:var(--ffwb-brown-mid);margin-top:3px;margin-bottom:0;display:none;"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <label class="nx-label">First Name</label>
+            <input type="text" name="first_name" value="{{ user.first_name }}" class="nx-input form-control" placeholder="First name">
+          </div>
+          <div class="col-sm-6">
+            <label class="nx-label">Last Name</label>
+            <input type="text" name="last_name" value="{{ user.last_name }}" class="nx-input form-control" placeholder="Last name">
+          </div>
+          <div class="col-sm-6">
+            <label class="nx-label">Email Address</label>
+            <input type="email" name="email" value="{{ user.email }}" class="nx-input form-control" readonly style="opacity:.55;cursor:not-allowed;">
+            <p style="font-size:.7rem;color:var(--ffwb-text-muted);margin-top:4px;">Email cannot be changed. Contact support.</p>
+          </div>
+          <div class="col-sm-6">
+            <label class="nx-label">Phone Number</label>
+            <input type="tel" name="phone_number" value="{{ user.phone_number }}" class="nx-input form-control" placeholder="+1 555 000 0000">
+          </div>
+          <div class="col-sm-6">
+            <label class="nx-label">Country</label>
+            <input type="text" name="country" value="{{ user.country }}" class="nx-input form-control" placeholder="Country">
+          </div>
+          <div class="col-sm-6">
+            <label class="nx-label">City</label>
+            <input type="text" name="city" value="{{ user.city }}" class="nx-input form-control" placeholder="City">
+          </div>
+        </div>
+
+        <hr style="border-color:var(--ffwb-gray-light);margin:22px 0;">
+
+        <div class="d-flex gap-3 flex-wrap">
+          <button type="submit" class="btn-accent" style="padding:11px 28px;">
+            <i class="bi bi-check2-circle me-1"></i>Save Changes
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Change PIN -->
+    {% comment %} <div class="nx-card mt-3 fade-up delay-2">
+      <h5 style="font-weight:700;font-size:1.05rem;margin-bottom:4px;">Change Transaction PIN</h5>
+      <p style="color:var(--ffwb-text-muted);font-size:.82rem;margin-bottom:20px;">Your 4-digit transaction PIN is required to authorise all transfers.</p>
+
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="form_type" value="change_pin">
+        <div class="row g-3">
+          <div class="col-sm-4">
+            <label class="nx-label">Current PIN</label>
+            <input type="password" name="current_pin" class="nx-input form-control" placeholder="••••" maxlength="4" inputmode="numeric">
+          </div>
+          <div class="col-sm-4">
+            <label class="nx-label">New PIN</label>
+            <input type="password" name="new_pin" class="nx-input form-control" placeholder="••••" maxlength="4" inputmode="numeric">
+          </div>
+          <div class="col-sm-4">
+            <label class="nx-label">Confirm New PIN</label>
+            <input type="password" name="confirm_pin" class="nx-input form-control" placeholder="••••" maxlength="4" inputmode="numeric">
+          </div>
+        </div>
+        <button type="submit" class="btn-ghost mt-3" style="padding:10px 24px;">
+          <i class="bi bi-key me-2"></i>Update PIN
+        </button>
+      </form>
+    </div>
+ {% endcomment %}
+
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+/* Click avatar → pick file → instant preview + auto-submit */
+function previewAndSubmit(input) {
+  if (!input.files || !input.files[0]) return;
+  const file = input.files[0];
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const display = document.getElementById('profileAvatarDisplay');
+    display.innerHTML = '<img src="' + e.target.result + '" style="width:100%;height:100%;object-fit:cover;">';
+  };
+  reader.readAsDataURL(file);
+  // Auto-submit after short delay so preview shows
+  setTimeout(() => document.getElementById('avatarQuickForm').submit(), 300);
+}
+
+/* Edit form file picker — preview only, no auto-submit */
+function previewFormPic(input) {
+  if (!input.files || !input.files[0]) return;
+  const file = input.files[0];
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const preview = document.getElementById('formAvatarPreview');
+    preview.innerHTML = '<img src="' + e.target.result + '" style="width:100%;height:100%;object-fit:cover;">';
+  };
+  reader.readAsDataURL(file);
+  const nameEl = document.getElementById('formFileName');
+  nameEl.textContent = file.name;
+  nameEl.style.display = 'block';
+  const icon = document.getElementById('formCameraIcon');
+  if (icon) icon.style.display = 'none';
+}
+</script>
+{% endblock %}

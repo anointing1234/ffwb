@@ -1,0 +1,181 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Delete User — FFWB Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Didact+Gothic&family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+     <link rel="icon" type="image/png" sizes="32x32" href="{% static 'images/favicon.png' %}">
+  <link rel="icon" type="image/png" sizes="16x16" href="{% static 'images/favicon.png' %}">
+  
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --ffwb-dark: #1a1714; --ffwb-black: #0f0d0b; --ffwb-brown-dark: #2c1a0e; --ffwb-brown-mid: #7a4a28; --ffwb-brown-light: #b07040; --ffwb-brown-accent: #c8894e; --ffwb-cream: #fdfaf5; --ffwb-gray-light: #e8e2d8; --ffwb-text-muted: #8a7060; --danger: #c0392b; --success: #2e7d52; --sidebar-w: 260px; }
+    html, body { height: 100%; overflow-x: hidden; scrollbar-width: none; -ms-overflow-style: none; font-family: 'Open Sans', sans-serif; background: #f5f1eb; color: var(--ffwb-black); }
+    html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; background: transparent; }
+    .sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: var(--sidebar-w); background: var(--ffwb-dark); display: flex; flex-direction: column; z-index: 300; border-right: 1px solid rgba(200,137,78,0.1); transition: transform .25s ease; }
+    .sidebar-brand { padding: 24px 22px 20px; border-bottom: 1px solid rgba(200,137,78,0.08); }
+    .brand-icon { width: 40px; height: 40px; background: rgba(200,137,78,0.1); border: 1px solid rgba(200,137,78,0.25); border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; margin-bottom: 10px; }
+    .brand-name { font-family: 'Didact Gothic', sans-serif; font-size: .75rem; color: rgba(255,255,255,0.5); letter-spacing: 1.5px; text-transform: uppercase; line-height: 1.5; }
+    .brand-badge { display: inline-block; background: rgba(200,137,78,0.15); border: 1px solid rgba(200,137,78,0.25); color: var(--ffwb-brown-accent); font-size: .55rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 2px 8px; border-radius: 20px; margin-top: 4px; }
+    .sidebar-nav { flex: 1; padding: 16px 0; overflow-y: auto; }
+    .sidebar-nav::-webkit-scrollbar { width: 0; background: transparent; }
+    .sidebar-nav { scrollbar-width: none; -ms-overflow-style: none; }
+    .nav-section-label { font-size: .55rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.8px; color: rgba(255,255,255,0.18); padding: 12px 22px 6px; }
+    .nav-item { display: flex; align-items: center; gap: 11px; padding: 10px 22px; font-size: .78rem; color: rgba(255,255,255,0.45); text-decoration: none; transition: all .18s; border-left: 2px solid transparent; }
+    .nav-item:hover, .nav-item.active { color: #fff; background: rgba(200,137,78,0.07); border-left-color: var(--ffwb-brown-accent); }
+    .nav-item .nav-icon { width: 28px; height: 28px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: .78rem; background: rgba(255,255,255,0.04); flex-shrink: 0; }
+    .nav-item:hover .nav-icon, .nav-item.active .nav-icon { background: rgba(200,137,78,0.15); color: var(--ffwb-brown-accent); }
+    .sidebar-footer { padding: 16px 22px; border-top: 1px solid rgba(200,137,78,0.08); }
+    .admin-user { display: flex; align-items: center; gap: 10px; }
+    .admin-avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, var(--ffwb-brown-dark), var(--ffwb-brown-mid)); display: flex; align-items: center; justify-content: center; font-size: .75rem; color: rgba(255,255,255,0.7); font-family: 'Didact Gothic', sans-serif; flex-shrink: 0; border: 1px solid rgba(200,137,78,0.2); }
+    .admin-info { flex: 1; overflow: hidden; }
+    .admin-name { font-size: .75rem; font-weight: 600; color: rgba(255,255,255,0.7); }
+    .admin-role { font-size: .62rem; color: rgba(255,255,255,0.25); }
+    .logout-btn { background: none; border: none; cursor: pointer; color: rgba(255,255,255,0.3); padding: 4px; transition: color .18s; }
+    .logout-btn:hover { color: var(--danger); }
+    .main-wrap { margin-left: var(--sidebar-w); min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .btn { display: inline-flex; align-items: center; gap: 7px; padding: 10px 20px; border-radius: 8px; font-family: 'Open Sans', sans-serif; font-size: .8rem; font-weight: 600; cursor: pointer; border: none; transition: all .18s; text-decoration: none; }
+    .btn-ghost { background: var(--ffwb-cream); border: 1px solid var(--ffwb-gray-light); color: var(--ffwb-brown-mid); }
+    .btn-ghost:hover { border-color: var(--ffwb-brown-mid); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: #a93226; box-shadow: 0 4px 14px rgba(192,57,43,0.3); }
+
+    .confirm-card { background: #fff; border: 1px solid var(--ffwb-gray-light); border-radius: 16px; width: 100%; max-width: 480px; overflow: hidden; box-shadow: 0 8px 30px rgba(26,23,20,0.08); }
+    .confirm-top { background: rgba(192,57,43,0.04); border-bottom: 1px solid rgba(192,57,43,0.1); padding: 28px; text-align: center; }
+    .danger-icon { width: 60px; height: 60px; background: rgba(192,57,43,0.08); border: 2px solid rgba(192,57,43,0.15); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; margin: 0 auto 16px; }
+    .confirm-title { font-family: 'Didact Gothic', sans-serif; font-size: 1.2rem; color: var(--danger); margin-bottom: 6px; }
+    .confirm-sub { font-size: .8rem; color: var(--ffwb-text-muted); }
+    .confirm-body { padding: 24px; }
+    .user-preview { background: var(--ffwb-cream); border: 1px solid var(--ffwb-gray-light); border-radius: 10px; padding: 16px 18px; margin-bottom: 20px; display: flex; align-items: center; gap: 14px; }
+    .up-avatar { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, var(--ffwb-brown-dark), var(--ffwb-brown-mid)); display: flex; align-items: center; justify-content: center; font-size: .9rem; color: rgba(255,255,255,0.7); font-family: 'Didact Gothic', sans-serif; flex-shrink: 0; }
+    .up-name { font-size: .9rem; font-weight: 600; color: var(--ffwb-black); }
+    .up-meta { font-size: .72rem; color: var(--ffwb-text-muted); margin-top: 2px; }
+    .warning-list { background: rgba(192,57,43,0.04); border: 1px solid rgba(192,57,43,0.1); border-radius: 8px; padding: 14px 16px; margin-bottom: 20px; }
+    .warning-list p { font-size: .78rem; color: var(--danger); margin-bottom: 6px; font-weight: 600; }
+    .warning-list ul { list-style: none; padding: 0; }
+    .warning-list ul li { font-size: .75rem; color: rgba(192,57,43,0.8); padding: 3px 0; padding-left: 16px; position: relative; }
+    .warning-list ul li::before { content: '✕'; position: absolute; left: 0; font-size: .6rem; }
+    .confirm-actions { display: flex; gap: 10px; justify-content: flex-end; }
+  
+    .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 200; }
+    .sidebar-overlay.open { display: block; }
+    .menu-toggle { display: none; background: none; border: none; cursor: pointer; color: var(--ffwb-brown-mid); font-size: 1.2rem; padding: 4px; }
+    @media (max-width: 768px) { .menu-toggle { display: block; } }
+  
+    /* ══ RESPONSIVE IMPROVEMENTS ══ */
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-260px) !important; }
+      .sidebar.open { transform: translateX(0) !important; }
+      .main-wrap { margin-left: 0 !important; }
+      .topbar { padding: 0 16px; }
+      .topbar-right .btn { font-size: .72rem; padding: 7px 12px; }
+      table { font-size: .75rem; }
+      .panel { border-radius: 10px; }
+      .content { padding: 14px !important; }
+      .form-grid-2, .form-grid-3 { grid-template-columns: 1fr !important; }
+      .stats-row { grid-template-columns: 1fr 1fr !important; }
+      .confirm-card { margin: 0 12px; }
+    }
+    @media (max-width: 480px) {
+      .stats-row { grid-template-columns: 1fr !important; }
+      .topbar-title { font-size: .88rem; }
+    }
+    /* Table horizontal scroll on mobile */
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+    .mobile-burger { display: none; transition: opacity .2s; position: fixed; top: 14px; left: 14px; z-index: 350; background: var(--ffwb-dark); border: 1px solid rgba(200,137,78,0.2); border-radius: 8px; width: 38px; height: 38px; align-items: center; justify-content: center; cursor: pointer; color: var(--ffwb-brown-accent); font-size: 1.1rem; }
+    @media (max-width: 768px) { .mobile-burger { display: flex; } .main-wrap { padding: 20px 14px; } }
+  </style>
+</head>
+<body>
+
+<button class="mobile-burger" onclick="toggleSidebar()">☰</button>
+
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <img src="{% static 'images/ffwb_dark.png' %}" alt="FFWB Logo" style="max-width:160px;width:100%;height:auto;display:block;margin-bottom:10px;" />
+    <div class="brand-badge">Admin Panel</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Overview</div>
+    <a class="nav-item" href="{% url 'admin_dashboard' %}"><span class="nav-icon">📊</span> Dashboard</a>
+    <div class="nav-section-label">Accounts</div>
+    <a class="nav-item active" href="{% url 'admin_users' %}"><span class="nav-icon">👥</span> All Users</a>
+    <a class="nav-item" href="{% url 'admin_deposits' %}"><span class="nav-icon">💰</span> Deposits</a>
+    <a class="nav-item" href="{% url 'admin_transfers' %}"><span class="nav-icon">↔️</span> Transfers</a>
+    <a class="nav-item" href="{% url 'admin_transactions' %}"><span class="nav-icon">📋</span> Transactions</a>
+    <div class="nav-section-label">Management</div>
+    <a class="nav-item" href="{% url 'admin_cards' %}"><span class="nav-icon">💳</span> Cards</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="admin-user">
+      <div class="admin-avatar">{{ request.user.first_name|first|upper }}{{ request.user.last_name|first|upper }}</div>
+      <div class="admin-info"><div class="admin-name">{{ request.user.first_name }} {{ request.user.last_name }}</div><div class="admin-role">Super Administrator</div></div>
+      <a href="{% url 'admin_logout' %}" class="logout-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></a>
+    </div>
+  </div>
+</aside>
+
+<div class="main-wrap">
+  <div class="confirm-card">
+    <div class="confirm-top">
+      <div class="danger-icon">🗑</div>
+      <div class="confirm-title">Delete Account</div>
+      <div class="confirm-sub">This action is permanent and cannot be undone.</div>
+    </div>
+    <div class="confirm-body">
+      <div class="user-preview">
+        <div class="up-avatar">{{ viewed_user.first_name|first|upper }}{{ viewed_user.last_name|first|upper }}</div>
+        <div>
+          <div class="up-name">{{ viewed_user.first_name }} {{ viewed_user.last_name }}</div>
+          <div class="up-meta">{{ viewed_user.email }} &nbsp;·&nbsp; #{{ viewed_user.account_number }}</div>
+        </div>
+      </div>
+      <div class="warning-list">
+        <p>The following data will be permanently deleted:</p>
+        <ul>
+          <li>User account &amp; login credentials</li>
+          <li>All transaction history</li>
+          <li>All deposit records</li>
+          <li>All linked cards</li>
+          <li>Account balance records</li>
+        </ul>
+      </div>
+      <form method="post" action="{% url 'admin_delete_user' viewed_user.pk %}">
+        {% csrf_token %}
+        <div class="confirm-actions">
+          <a href="{% url 'admin_user_detail' viewed_user.pk %}" class="btn btn-ghost">Cancel</a>
+          <button type="submit" class="btn btn-danger">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+            Yes, Delete User
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+function toggleSidebar() {
+  var sidebar = document.getElementById('sidebar');
+  var overlay = document.getElementById('sidebarOverlay');
+  var isOpen = sidebar.classList.toggle('open');
+  overlay.classList.toggle('open', isOpen);
+  document.body.style.overflow = isOpen ? 'hidden' : '';
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+</script>
+</body>
+</html>
